@@ -835,14 +835,7 @@
             <label>WhatsApp-Community Link</label>
             <input id="setWaLink" type="text" value="${esc(s.waGroupLink||'')}" placeholder="https://chat.whatsapp.com/..." style="min-width:240px" />
           </div>
-          <div class="setting-row">
-            <label>Kontakt: E-Mail</label>
-            <input id="setContactEmail" type="email" value="${esc(s.contactEmail||'')}" placeholder="deine@email.de" style="min-width:240px" />
-          </div>
-          <div class="setting-row">
-            <label>Kontakt: WhatsApp-Nummer</label>
-            <input id="setContactWhatsapp" type="tel" value="${esc(s.contactWhatsapp||'')}" placeholder="+49 ..." style="min-width:240px" />
-          </div>
+
 
           <div class="setting-row">
             <label>Tägliche Erinnerung (Uhrzeit)</label>
@@ -889,8 +882,7 @@
         s.settings.reducedMotion = document.getElementById('setReduced').checked;
         s.settings.waGroupLink = document.getElementById('setWaLink').value.trim();
         s.settings.reminderTime = document.getElementById('setReminderTime').value.trim();
-        s.settings.contactEmail = document.getElementById('setContactEmail').value.trim();
-        s.settings.contactWhatsapp = document.getElementById('setContactWhatsapp').value.trim();
+
         s.user.profile = document.getElementById('setProfile').value;
         s.user.goal = document.getElementById('setGoal').value.trim();
         s.user.phone = document.getElementById('setPhone').value.trim();
@@ -988,14 +980,7 @@
           <button class="btn primary small" onclick="App.navigate('selftests')" style="margin-top:8px">Zu den Selbsttests →</button>
         </div>
 
-        <div class="card" style="background:linear-gradient(135deg,#1a2a3e,var(--card));border-color:#38bdf8">
-          <h3>🤝 Unterstützung anfragen</h3>
-          <p class="muted small">Möchtest du persönliche Unterstützung bei deiner Entwicklung? Du kannst einen Termin buchen, per WhatsApp schreiben oder eine E-Mail senden.</p>
-          <div class="row" style="margin-top:8px">
-            ${st.settings.contactWhatsapp ? `<a href="https://wa.me/${esc(st.settings.contactWhatsapp.replace(/[^0-9]/g,''))}" target="_blank" rel="noopener" class="btn primary small">💬 WhatsApp</a>` : ''}
-            ${st.settings.contactEmail ? `<a href="mailto:${esc(st.settings.contactEmail)}" class="btn ghost small">✉️ E-Mail</a>` : ''}
-          </div>
-        </div>
+        <p class="muted small" style="text-align:center;margin-top:16px">Bei Fragen oder Unterstützung: <a href="mailto:brotjohn@proton.me" style="color:var(--accent)">brotjohn@proton.me</a> · WhatsApp: 01738561859</p>
       </section>
     `);
     document.getElementById('saveGratitude')?.addEventListener('click', ()=>{
