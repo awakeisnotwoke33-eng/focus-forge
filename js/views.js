@@ -1003,7 +1003,8 @@
     for(let d=1; d<=lastDay; d++){
       const isToday = d===now.getDate();
       const hasEntry = entryDays.has(d);
-      calCells += `<div class="cal-cell ${isToday?'today':''} ${hasEntry?'has-entry':''}">${d}</div>`;
+      const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      calCells += `<div class="cal-cell ${isToday?'today':''} ${hasEntry?'has-entry':''}" data-date="${dateStr}" style="cursor:pointer">${d}</div>`;
     }
     // unified timeline
     const dates = new Set();
@@ -1036,6 +1037,82 @@
           </div>
         </div>
         <div class="card">
+          <h3>Heutige Fragen (3 von 50)</h3>
+          <p class="muted small" style="margin-bottom:8px">Drei zufällige Fragen für heute. Antworten werden gespeichert.</p>
+          ${(() => {
+            const pool = [
+              'Wofür hattest du heute am meisten Grund dankbar zu sein?',
+              'Hast du deine Gesundheitsziele erreicht?',
+              'Bist du zufrieden mit der sozialen Komponente deines Tages?',
+              'Was hat dich heute überrascht?',
+              'Was würdest du heute anders machen?',
+              'Welche Stärke hast du heute genutzt?',
+              'Was hat dir heute Energie gegeben?',
+              'Was hat dir heute Energie genommen?',
+              'Wann warst du heute im Flow?',
+              'Was hast du heute gelernt?',
+              'Wem hast du heute geholfen?',
+              'Wer hat dir heute geholfen?',
+              'Was war dein größter Erfolg heute?',
+              'Was war deine größte Herausforderung heute?',
+              'Hast du heute etwas für deine Gesundheit getan?',
+              'Hast du heute genug Wasser getrunken?',
+              'Hast du heute genug geschlafen?',
+              'Hast du heute jemanden angelächelt?',
+              'Was hat dich heute zum Lachen gebracht?',
+              'Was hat dich heute traurig gemacht?',
+              'Was hat dich heute wütend gemacht?',
+              'Was hast du heute aufgeschoben und warum?',
+              'Was hast du heute erledigt, worauf du stolz bist?',
+              'Was ist heute gut gelaufen, das du nicht erwartet hast?',
+              'Was war heute dein "One Thing"?',
+              'Hast du heute deine Prioritäten respektiert?',
+              'Was hast du heute für jemand anderen getan?',
+              'Was hast du heute für dich selbst getan?',
+              'Wie war deine Stimmung heute im Vergleich zu gestern?',
+              'Was brauchst du morgen, um gut zu starten?',
+              'Was war heute dein Moment der Stille?',
+              'Hast du heute etwas Neues ausprobiert?',
+              'Was würdest du einem Freund über heute erzählen?',
+              'Was hat dich heute inspiriert?',
+              'Was hast du heute losgelassen?',
+              'Was möchtest du morgen loslassen?',
+              'Was war heute dein größter "Aha"-Moment?',
+              'Hast du heute deine Grenzen respektiert?',
+              'Was hat dich heute geerdet?',
+              'Was hat dich heute aus der Bahn geworfen?',
+              'Wie hast du heute mit Stress umgegangen?',
+              'Was war heute dein liebster Moment?',
+              'Was hast du heute verschoben, das du morgen angehen willst?',
+              'Was war heute dein "Warum"?',
+              'Hast du heute jemandem zugehört?',
+              'Was hat dich heute motiviert?',
+              'Was hat dich heute demotiviert?',
+              'Was war heute deine größte Erkenntnis?',
+              'Was nimmst du von heute mit in morgen?'
+            ];
+            // seeded random based on date
+            let seed = 0;
+            for(let i=0;i<today.length;i++) seed += today.charCodeAt(i);
+            const shuffled = [...pool].sort((a,b) => {
+              const ha = (seed * 31 + a.charCodeAt(0)) % pool.length;
+              const hb = (seed * 31 + b.charCodeAt(0)) % pool.length;
+              return ha - hb;
+            });
+            const selected = shuffled.slice(0,3);
+            const answers = st.diaryAnswers || {};
+            const todayAnswers = answers[today] || {};
+            return selected.map((q,qi)=>`
+              <div class="diary-question">
+                <p class="dq-text">${esc(q)}</p>
+                <textarea class="dq-answer" data-q="${qi}" rows="2" placeholder="Deine Antwort…">${esc(todayAnswers[qi]||'')}</textarea>
+              </div>
+            `).join('');
+          })()}
+          <button class="btn primary small" id="saveDiaryAnswers" style="margin-top:8px">Antworten speichern</button>
+        </div>
+
+        <div class="card">
           <h3>Heutiger Eintrag</h3>
           <textarea id="journalText" rows="3" placeholder="Was beschäftigt dich heute?">${esc((st.journal||[]).find(j=>j.date===today)?.text||'')}</textarea>
           <button class="btn primary" id="saveJournal" style="margin-top:12px">Speichern</button>
@@ -1066,6 +1143,35 @@
         chosenMood = b.dataset.mood;
       });
     });
+    // calendar day click -> show that day's entries
+    document.querySelectorAll('.cal-cell[data-date]').forEach(cell=>{
+      cell.addEventListener('click', ()=>{
+        const d = cell.dataset.date;
+        if(!d) return;
+        const g = (st.gratitude||[]).find(x=>x.date===d);
+        const j = (st.journal||[]).find(x=>x.date===d);
+        const dayWins = (st.wins||[]).filter(w=> (w.date||'').slice(0,10)===d);
+        const daySessions = (st.sessions||[]).filter(s=> s.startedAt && s.startedAt.slice(0,10)===d);
+        const dayMin = daySessions.reduce((a,s)=>a+(s.duration||0),0);
+        const a = (st.diaryAnswers||{})[d]||{};
+        let html = `<h3>${d}</h3>`;
+        if(j) html += `<p>${esc(j.mood||'')} ${esc(j.text)}</p>`;
+        if(g) html += `<p class="muted small">💙 Dankbar: ${g.items.map(esc).join(', ')}</p>`;
+        if(dayWins.length) html += `<p class="muted small">🏆 ${dayWins.map(w=>esc(w.text)).join(' · ')}</p>`;
+        if(daySessions.length) html += `<p class="muted small">🎯 ${daySessions.length} Sessions · ${dayMin} Min</p>`;
+        const ansEntries = Object.entries(a);
+        if(ansEntries.length) html += `<div class="muted small">${ansEntries.map(([k,v])=>`<div>• ${esc(v)}</div>`).join('')}</div>`;
+        if(!j && !g && !dayWins.length && !daySessions.length && !ansEntries.length) html += '<p class="muted small">Keine Einträge an diesem Tag.</p>';
+        // show in modal
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        overlay.innerHTML = `<div class="modal"><button class="btn ghost small" id="calClose" style="float:right">✕</button>${html}</div>`;
+        document.body.appendChild(overlay);
+        document.getElementById('calClose')?.addEventListener('click', ()=>overlay.remove());
+        overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.remove(); });
+      });
+    });
+
     document.getElementById('saveJournal')?.addEventListener('click', ()=>{
       const text = document.getElementById('journalText').value.trim();
       Store.update(s=>{
@@ -1077,6 +1183,19 @@
       AudioFX.success();
       toast('📓 Gespeichert');
       diary();
+    });
+    document.getElementById('saveDiaryAnswers')?.addEventListener('click', ()=>{
+      const answers = {};
+      document.querySelectorAll('.dq-answer').forEach(ta=>{
+        answers[ta.dataset.q] = ta.value.trim();
+      });
+      Store.update(s=>{
+        if(!s.diaryAnswers) s.diaryAnswers={};
+        s.diaryAnswers[today] = answers;
+        s.xp += 3; recalcLevel(s);
+      });
+      AudioFX.success();
+      toast('✅ Antworten gespeichert');
     });
   }
 
@@ -1138,6 +1257,68 @@
 
   // ---------- Gateway view ----------
   function gateway(){
+    const waves = [
+      { name:'Wave I – Discovery', subtitle:'Focus 10: Körper schläft, Geist wach', tracks:[
+        {t:'Orientation', d:'Energie-Konversions-Box, Affirmation, Resonant Tuning, Focus 3. Die Grundwerkzeuge: Box für Sorgen, Affirmation für Intention, Resonant Tuning für Energie.'},
+        {t:'Intro to Focus 10', d:'Einführung in Focus 10: Mind awake, body asleep. 10-Punkte-Entspannung, Erinnerungstechniken, Körpergleichgewicht.'},
+        {t:'Advanced Focus 10', d:'REBAL (Resonant Energy Balloon): Schutzschild und Energiemagnet. Erinnerungs- und Abruftechniken. Körpergleichgewicht.'},
+        {t:'Release and Recharge', d:'Loslassen und Aufladen: Selbst auferlegte Grenzen (Ängste, Blocks) erkennen, auflösen und durch reine Energie ersetzen.'},
+        {t:'Exploration Sleep', d:'Schlaf als Gateway: Traumbewusstsein, nicht-physische Erfahrung während des Schlafs. Offenheit und Neugier.'},
+        {t:'Free Flow 10', d:'Freier Fluss in Focus 10: Eigene Exploration mit allen gelernten Werkzeugen. Offenheit, Dankbarkeit, Eigenverantwortung.'}
+      ]},
+      { name:'Wave II – Threshold', subtitle:'Focus 12: Erweiterte Wahrnehmung', tracks:[
+        {t:'Intro to Focus 12', d:'Einführung in Focus 12: Erweiterte Wahrnehmung, subtile Nuancen, "Knowing" als Wahrnehmungsform.'},
+        {t:'Problem Solving', d:'Problemlösung in Focus 12: Frage stellen, loslassen, Antwort empfangen. Synchronizitäten, Symbole, Gefühle.'},
+        {t:'One-Month Patterning', d:'Monats-Musterung: Manifestation durch Intention. Im Präsens formulieren, Emotion einbringen, loslassen.'},
+        {t:'Color Breathing', d:'Farbatmung: Grün (beruhigen), Rot (stärken), Violett (heilen). Energie-Richtung durch Farbresonanz.'},
+        {t:'Energy Bar Tool (EBT)', d:'Energiebalken-Werkzeug: Persönlicher Kraftstab. Sammeln und richten nicht-physischer Energie. Limitlose Anwendung.'},
+        {t:'Living Body Map (LBM)', d:'Lebendige Körperkarte: Mentale Karte des Körpers (weiß→rot→blau→gelb→orange). Heilungsenergie durch EBT.'}
+      ]},
+      { name:'Wave III – Freedom', subtitle:'OBE-Praxis: Trennung vom Körper', tracks:[
+        {t:'Liftoff', d:'Abheben: Zentrierung im nicht-physischen Energiefeld. Aufzug-Gefühl. Vertrauen in sichere Rückkehr.'},
+        {t:'Remote Viewing', d:'Fernwahrnehmung: Experimente mit entfernten Personen/Orten. Wahrnehmung schulen (Formen, Farben, Texturen).'},
+        {t:'Vectors', d:'Vektoren: Räumliche Orientierung im nicht-physischen Raum. Uhr-Ziffernblatt als Referenz. 2D/3D-Bewegung.'},
+        {t:'Five Questions', d:'Fünf Fragen an das höhere Selbst: Wer bin ich? Wo war ich vor diesem Leben? Mein Zweck? Welche Aktion? Wichtigste Botschaft?'},
+        {t:'Energy Food', d:'Energie-Nahrung: Methode zum Auffüllen erschöpfter Energie in C-1. Encoding des Prozesses.'},
+        {t:'First-Stage Separation', d:'Erste Trennung: Log-rolling, Pole, Backing away, Flowing, Floating. Fünf Methoden der Dissoziation.'}
+      ]},
+      { name:'Wave IV – Adventure', subtitle:'Focus 12: Kontrolle & Kommunikation', tracks:[
+        {t:'One-Year Patterning', d:'Jahres-Musterung: Langfristige Zielsetzung mit Focus-12-Energie. Was willst du in einem Jahr sein?'},
+        {t:'Five Messages', d:'Fünf Botschaften: Empfangen von nonverbaler Kommunikation. Offenheit, Analyse erst nach der Session.'},
+        {t:'Free Flow 12', d:'Freier Fluss in Focus 12: Selbstgesteuerte Exploration. Beacon-Guidepost als Referenzpunkt. Werkzeuge anwenden.'},
+        {t:'NVC I', d:'Nonverbale Kommunikation (Einführung): Primäre Interaktionsform in nicht-physischen Realitäten. Vibrationen, Licht, Emotion.'},
+        {t:'NVC II', d:'NVC vertiefen: Affirmation nonverbal senden. Empfangen von NVC anderer. Praxis, Praxis, Praxis.'},
+        {t:'Compoint', d:'Kommunikationspunkt: Persönlicher Ort für Informationsaustausch. Garten, Hütte, Computerstation – was zu dir passt.'}
+      ]},
+      { name:'Wave V – Exploring', subtitle:'MetaMusic: Selbstgesteuerte Exploration', tracks:[
+        {t:'Mission 10', d:'Mission in Focus 10: Selbstgesteuerte Exploration ohne verbale Führung. Eigene Werkzeuge, eigene Ziele.'},
+        {t:'Mission 12', d:'Mission in Focus 12: Patterning, Problemlösung, Fragen stellen, neue Konzepte erkunden.'},
+        {t:'Mission Day', d:'Tages-Mission: 15-Minuten-Patterning für einen erfolgreichen Tag. Morgens durchführen.'},
+        {t:'Mission Night', d:'Nacht-Mission: Patterning für den Schlaf. Träume erinnern, Probleme lösen, OBE, Remote Viewing.'},
+        {t:'Horizons', d:'Horizonte: Hemi-Sync-Signale wecken Erinnerungen und Gefühle. Kein Ziel nötig – einfach erleben und reflektieren.'},
+        {t:'Pathways', d:'Pfade: Bewegung zwischen Focus-Levels. Wechsel der Bewusstseinszustände erkunden. Hemi-Sync führt zurück zu C-1.'}
+      ]},
+      { name:'Wave VI – Prospecting', subtitle:'MetaMusic: Tiefe Exploration', tracks:[
+        {t:'Metamorphosite', d:'Metamorphose: Veränderung manifestieren. Patterning für gewünschte Lebensveränderungen. Hemi-Sync unterstützt.'},
+        {t:'Bio-Body', d:'Körper-Erforschung: Körper-Rhythmen und -Funktionen erforschen. LBM und EBT nutzen. Physische Balance.'},
+        {t:'Null Point', d:'Nullpunkt: Neutrale Phase der Körperpolarität. Bewusste Wahl der Erkundungsrichtung. Fenster für jede Richtung.'},
+        {t:'Plus Polarity', d:'Polaritätswechsel: Von negativ zu positiv. Erweiterte Wahrnehmung nicht-physischer Energie. Subtile Veränderungen.'},
+        {t:'Near Reaches', d:'Nahe Reichweiten: Schätze in Zeit/Raum-Realität. Jenseits des Nullpunkts.'},
+        {t:'Far Reaches', d:'Ferne Reichweiten: Jenseits von Zeit und Raum. Unendliche nicht-physische Energiesysteme. Alle Werkzeuge einsetzen.'}
+      ]},
+      { name:'Wave VII – Odyssey', subtitle:'Focus 21: Die Brücke', tracks:[
+        {t:'Odyssey 1 – Sensing Locale 1', d:'Energiekörper (zweiter Körper): Feld um den physischen Körper. Kontrolle lernen. Vibrierend, lebendig.'},
+        {t:'Odyssey 2 – Expansion in Locale 1', d:'Ausdehnung: Energiekörper wie Blase ausdehnen. Leichter werden, weiter entfernen vom physischen Körper.'},
+        {t:'Odyssey 3 – Point of Departure', d:'Abflug: 180°-Rotation, Trennung vom physischen Körper. Verschiedene Wahrnehmungsweisen. Erwartungen loslassen.'},
+        {t:'Odyssey 4 – Nonphysical Friends', d:'Nicht-physische Freunde: Gateway Affirmation. Hilfe und Unterstützung anfordern. Vertrauen durch direkten Kontakt.'},
+        {t:'Odyssey 5 – Movement to Locale 2 / Intro Focus 21', d:'Bewegung zu Locale 2: Focus 21 (Brücke zu anderen Energiesystemen). Subtile Veränderungen beobachten.'},
+        {t:'Odyssey 6 – Free Flow Journey in Focus 21', d:'Freier Fluss in Focus 21: Höhepunkt. Unbegrenzte Möglichkeiten. Weisheit und Hilfe anfordern. Unerschöpflich.'}
+      ]},
+      { name:'Wave VIII – Union', subtitle:'Focus 27: Jenseits des Erdsystems', tracks:[
+        {t:'Special Tour', d:'Einführung in Focus 27 und jenseits. Tour durch unbekannte Bewusstseinsbereiche.'},
+        {t:'(8 Übungen über 4 CDs)', d:'Wave VIII erforscht Focus 27 und andere unerforschte Bewusstseinsbereiche jenseits des Erdsystems. 4 CDs, 8 Übungen. Jede vertieft die Verbindung zu erweiterten Realitäten.'}
+      ]}
+    ];
     const ytPlaylist = 'https://www.youtube.com/playlist?list=PLP64-L2Fx7UHRO09LBdgCc4VvDKEdCWqg';
     const ytChannel = 'https://www.youtube.com/@Hemi-Sync';
     html(`
@@ -1152,6 +1333,24 @@
           <p class="muted small" style="margin-bottom:12px">Wave I–VIII der Gateway Experience, kostenlos auf YouTube. Kopfhörer empfohlen (Stereo = Hemi-Sync®).</p>
           <a href="${ytPlaylist}" target="_blank" rel="noopener" class="btn primary big" style="display:inline-block;text-decoration:none">▶️ Playlist öffnen (Waves 1–8)</a>
           <p class="muted small" style="margin-top:10px">Channel: <a href="${ytChannel}" target="_blank" rel="noopener" style="color:var(--accent)">@Hemi-Sync</a></p>
+        </div>
+
+        <div class="card">
+          <h3>📋 Alle Waves & Tracks (Klick für Beschreibung)</h3>
+          <p class="muted small" style="margin-bottom:12px">Jede Wave baut auf der vorherigen auf. Klicke auf einen Track, um die Beschreibung zu sehen. Alle kostenlos auf YouTube (Playlist-Link oben).</p>
+          ${waves.map((w,wi)=>`
+            <div class="wave-block">
+              <button class="wave-toggle" data-wave="${wi}">${esc(w.name)} <span class="muted small">– ${esc(w.subtitle)}</span> <span class="wave-arrow">▸</span></button>
+              <div class="wave-tracks" id="waveTracks${wi}" style="display:none">
+                ${w.tracks.map((tr,ti)=>`
+                  <div class="track-item">
+                    <button class="track-toggle" data-track="${wi}-${ti}">${ti+1}. ${esc(tr.t)} <span class="track-arrow">▸</span></button>
+                    <div class="track-desc" id="trackDesc${wi}-${ti}" style="display:none">${esc(tr.d)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
         </div>
 
         <div class="card">
@@ -1215,6 +1414,25 @@
         </div>
       </section>
     `);
+    // wave/track toggle handlers
+    document.querySelectorAll('.wave-toggle').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const wi = b.dataset.wave;
+        const tracks = document.getElementById('waveTracks'+wi);
+        const arrow = b.querySelector('.wave-arrow');
+        if(tracks.style.display==='none'){ tracks.style.display='block'; arrow.textContent='▾'; }
+        else { tracks.style.display='none'; arrow.textContent='▸'; }
+      });
+    });
+    document.querySelectorAll('.track-toggle').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const id = b.dataset.track;
+        const desc = document.getElementById('trackDesc'+id);
+        const arrow = b.querySelector('.track-arrow');
+        if(desc.style.display==='none'){ desc.style.display='block'; arrow.textContent='▾'; }
+        else { desc.style.display='none'; arrow.textContent='▸'; }
+      });
+    });
   }
 
   // ---------- Shadow Work view ----------
@@ -1388,6 +1606,12 @@
             <li>Du aus einem Verlust etwas Wertvolles gewinnst (Citrinitas → Rubedo)</li>
             <li>Du deine Angst nutzt, um mutiger zu werden (Blei → Gold)</li>
           </ul>
+        </div>
+
+        <div class="card">
+          <h3>🔧 Das Underlaying Framework (persönliche Transmutation)</h3>
+          <p class="muted small">Die Praxis der Alchemie hat viele Ebenen und Stufen, die man nur im <strong>Machen und Erfahren</strong> wirklich begreift. Lesen und Verstehen ist der Anfang – aber die Transformation geschieht im Tun. Jede Stufe (Nigredo → Albedo → Citrinitas → Rubedo) wird erst durch eigene Erfahrung wirklich. Dieses Framework ist dein persönlicher Kompass: nicht als starre Anleitung, sondern als lebendiges Gerüst, das sich mit dir entwickelt. Wenn du es bewusst nutzt, wird aus Theorie gelebte Weisheit.</p>
+          <p class="muted small" style="margin-top:8px">Die Stufen sind nicht linear – du wirst zwischen ihnen hin- und herpendeln. Das ist normal. Jede Rückkehr in die Nigredo ist eine neue Chance, tiefer zu gehen.</p>
         </div>
 
         <div class="card">

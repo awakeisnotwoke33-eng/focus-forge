@@ -163,8 +163,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .stage-icon{font-size:24px;flex-shrink:0}
 .stage-name{font-weight:700;font-size:14px;margin-bottom:4px}
 .stage-desc{font-size:12px;color:var(--muted)}
+.wave-block{margin-bottom:8px;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.wave-toggle{width:100%;background:var(--bg2);border:none;color:var(--fg);padding:10px 12px;text-align:left;cursor:pointer;font-size:13px;font-family:var(--font);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.wave-toggle:hover{background:var(--card2)}
+.wave-arrow{color:var(--muted);font-size:12px}
+.wave-tracks{padding:8px 12px;background:var(--card)}
+.track-item{margin-bottom:6px}
+.track-toggle{width:100%;background:transparent;border:none;color:var(--fg);padding:6px 0;text-align:left;cursor:pointer;font-size:12px;font-family:var(--font);display:flex;justify-content:space-between;align-items:center}
+.track-toggle:hover{color:var(--accent)}
+.track-arrow{color:var(--muted);font-size:11px}
+.track-desc{font-size:12px;color:var(--muted);padding:4px 0 8px 12px;border-left:2px solid var(--accent);margin-left:4px}
 .diary-day{border-left:3px solid var(--accent)}
 .diary-text{margin:6px 0;font-size:14px}
+.diary-question{margin-bottom:12px;padding:10px;background:var(--bg2);border-radius:var(--radius-sm)}
+.dq-text{font-size:13px;font-weight:600;margin-bottom:6px}
 .diary-header-card{text-align:center}
 .diary-date{font-family:var(--display);font-size:20px;font-weight:700;margin-bottom:4px}
 .diary-time{color:var(--muted);font-size:13px;margin-bottom:12px}
