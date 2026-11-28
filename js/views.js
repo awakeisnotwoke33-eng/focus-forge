@@ -1376,7 +1376,10 @@
           <p class="muted small" style="margin-bottom:12px">Jede Wave baut auf der vorherigen auf. Klicke auf einen Track, um die Beschreibung zu sehen. Alle kostenlos auf YouTube (Playlist-Link oben).</p>
           ${waves.map((w,wi)=>`
             <div class="wave-block">
-              <button class="wave-toggle" data-wave="${wi}">${esc(w.name)} <span class="muted small">– ${esc(w.subtitle)}</span> <span class="wave-arrow">▸</span></button>
+              <div style="display:flex;align-items:center;gap:8px">
+                <input type="checkbox" class="wave-check" data-wave="${wi}" ${ (st.user.gatewayProgress||{})[wi]?'checked':'' } style="width:auto" title="Wave gehört" />
+                <button class="wave-toggle" data-wave="${wi}" style="flex:1">${esc(w.name)} <span class="muted small">– ${esc(w.subtitle)}</span> <span class="wave-arrow">▸</span></button>
+              </div>
               <div class="wave-tracks" id="waveTracks${wi}" style="display:none">
                 ${w.tracks.map((tr,ti)=>`
                   <div class="track-item">
@@ -1388,6 +1391,17 @@
             </div>
           `).join('')}
         </div>
+
+        ${(() => {
+          const gp = st.user.gatewayProgress || {};
+          const done = Object.values(gp).filter(Boolean).length;
+          const total = waves.length;
+          return `<div class="card">
+            <h3>📊 Fortschritt</h3>
+            <div class="js-bar" style="margin:8px 0"><div class="js-fill" style="width:${(done/total*100)}%"></div></div>
+            <p class="muted small">${done} von ${total} Waves gehört. ${done===total ? '🎉 Alle Waves abgeschlossen!' : 'Weiter so – jeder Wave baut auf dem vorherigen auf.'}</p>
+          </div>`;
+        })()}
 
         <div class="card">
           <h3>Was ist die Gateway Experience?</h3>
@@ -1458,6 +1472,15 @@
         const arrow = b.querySelector('.wave-arrow');
         if(tracks.style.display==='none'){ tracks.style.display='block'; arrow.textContent='▾'; }
         else { tracks.style.display='none'; arrow.textContent='▸'; }
+      });
+    });
+    document.querySelectorAll('.wave-check').forEach(cb=>{
+      cb.addEventListener('change', ()=>{
+        Store.update(s=>{
+          if(!s.user.gatewayProgress) s.user.gatewayProgress={};
+          s.user.gatewayProgress[cb.dataset.wave] = cb.checked;
+        });
+        toast(cb.checked ? '✅ Wave als gehört markiert' : '↩️ Markierung entfernt');
       });
     });
     document.querySelectorAll('.track-toggle').forEach(b=>{
@@ -1534,6 +1557,17 @@
         </div>
 
         <div class="card">
+          <h3>💬 Schatten-Dialog</h3>
+          <p class="muted small">Führe einen Dialog mit deinem Schatten. Stelle Fragen, höre zu. Der Schatten antwortet mit Gegenfragen und Spiegeln.</p>
+          <div id="shadowChat" class="shadow-chat"></div>
+          <div class="row" style="margin-top:8px">
+            <input id="shadowChatInput" type="text" placeholder="Frage deinen Schatten..." />
+            <button class="btn primary small" id="shadowChatSend">Senden</button>
+          </div>
+          <button class="btn ghost small" id="shadowChatClear" style="margin-top:8px">Chat leeren</button>
+        </div>
+
+        <div class="card">
           <h3>🔗 Verbindung zu FocusForge</h3>
           <ul class="health-ex-list">
             <li><strong>Tagebuch:</strong> Schatten-Einträge im Tagebuch festhalten – Muster erkennen.</li>
@@ -1562,6 +1596,46 @@
       AudioFX.success(); Confetti.burst();
       toast('🌑 Gespeichert');
       shadow();
+    });
+
+    // Shadow chat
+    const chatEl = document.getElementById('shadowChat');
+    const chatInput = document.getElementById('shadowChatInput');
+    const chatHistory = Store.get().shadowChat || [];
+    const renderChat = () => {
+      if(!chatEl) return;
+      chatEl.innerHTML = chatHistory.map(m=>`<div class="chat-msg ${m.role}">${esc(m.text)}</div>`).join('') || '<p class="muted small">Stelle eine Frage an deinen Schatten...</p>';
+      chatEl.scrollTop = chatEl.scrollHeight;
+    };
+    renderChat();
+    const shadowResponses = [
+      'Warum fragst du das? Was fürchtest du wirklich?',
+      'Das klingt nach einem Teil von dir, den du nicht ansehen willst. Was ist darunter?',
+      'Interessant. Was würde passieren, wenn du das akzeptierst?',
+      'Ich bin nicht dein Feind. Ich bin das, was du nicht sein willst. Warum nicht?',
+      'Du projizierst. Was an anderen stört dich an dir selbst?',
+      'Was schützt dich diese Eigenschaft? Was hast du verloren, als du sie verdrängt hast?',
+      'Gut. Und was ist das Gegenteil davon? Ist das wirklich "gut"?',
+      'Du sagst das, aber was fühlst du wirklich?',
+      'Wenn ich ein Teil von dir bin, was sage ich dir über dich selbst?',
+      'Akzeptiere mich nicht – versteh mich. Was ist mein Zweck?'
+    ];
+    document.getElementById('shadowChatSend')?.addEventListener('click', ()=>{
+      const text = chatInput.value.trim();
+      if(!text) return;
+      chatHistory.push({role:'user', text});
+      // shadow responds
+      const resp = shadowResponses[Math.floor(Math.random()*shadowResponses.length)];
+      chatHistory.push({role:'shadow', text: resp});
+      Store.update(s=>{ s.shadowChat = chatHistory; });
+      chatInput.value='';
+      renderChat();
+    });
+    chatInput?.addEventListener('keydown', e=>{ if(e.key==='Enter'){ document.getElementById('shadowChatSend')?.click(); } });
+    document.getElementById('shadowChatClear')?.addEventListener('click', ()=>{
+      chatHistory.length=0;
+      Store.update(s=>{ s.shadowChat=[]; });
+      renderChat();
     });
   }
 
@@ -1631,6 +1705,7 @@
           </div>
           <button class="btn primary" id="saveAlchemy" style="margin-top:8px">Transmutation loggen</button>
           <div id="alchemyHistory" style="margin-top:12px"></div>
+          <div id="alchemyPatterns" style="margin-top:12px"></div>
         </div>
 
         <div class="card">
@@ -1665,6 +1740,27 @@
     const histEl = document.getElementById('alchemyHistory');
     if(histEl && ah.length){
       histEl.innerHTML = '<h4 style="margin-bottom:6px">Letzte Transmutationen</h4>' + ah.slice(-5).reverse().map(a=>`<div class="muted small" style="background:var(--bg2);padding:8px;border-radius:8px;margin-bottom:4px"><strong>${a.date}</strong>: ${esc(a.lead)} → ${esc(a.gold)}</div>`).join('');
+    }
+    // Pattern recognition
+    const patternEl = document.getElementById('alchemyPatterns');
+    if(patternEl && ah.length>=3){
+      // find recurring leads and golds
+      const leadCounts = {};
+      const goldCounts = {};
+      ah.forEach(a=>{
+        const l = a.lead.toLowerCase().trim();
+        const g = a.gold.toLowerCase().trim();
+        leadCounts[l] = (leadCounts[l]||0)+1;
+        goldCounts[g] = (goldCounts[g]||0)+1;
+      });
+      const topLeads = Object.entries(leadCounts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      const topGolds = Object.entries(goldCounts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+      patternEl.innerHTML = `
+        <h4 style="margin-bottom:6px">🔍 Mustererkennung (${ah.length} Einträge)</h4>
+        <p class="muted small">Häufigstes "Blei": ${topLeads.map(([l,c])=>`"${esc(l)}" (${c}×)`).join(', ')}</p>
+        <p class="muted small">Häufigstes "Gold": ${topGolds.map(([g,c])=>`"${esc(g)}" (${c}×)`).join(', ')}</p>
+        <p class="muted small" style="margin-top:6px">Wenn ein Muster wiederholt auftaucht, ist es ein Zeichen, dass dieses Thema tiefer bearbeitet werden will.</p>
+      `;
     }
     document.getElementById('saveAlchemy')?.addEventListener('click', ()=>{
       const lead = document.getElementById('alchemyLead').value.trim();
@@ -1813,6 +1909,86 @@
         {max:10, label:'Schlechte Schlafqualität', advice:'Schlafhygiene verbessern: feste Zeiten, dunkler Raum, Bildschirmfreiheit. Bei anhaltenden Problemen: Fachperson.'},
         {max:20, label:'Mittlere Schlafqualität', advice:'Einige Verbesserungsmöglichkeiten. Schlafhygiene optimieren.'},
         {max:30, label:'Gute Schlafqualität', advice:'Du schläfst gut. Weiter so.'}
+      ]},
+      { id:'socialanxiety', name:'Soziale Angst-Test', desc:'Wie stark beeinflusst soziale Angst dein Leben?', questions:[
+        'Ich fürchte mich vor sozialen Situationen.',
+        'Ich vermeide soziale Kontakte.',
+        'Ich sorge mich um die Meinung anderer.',
+        'Ich habe körperliche Symptome in sozialen Situationen (Herzklopfen, Schwitzen).',
+        'Ich übe soziale Situationen im Voraus durch.',
+        'Ich fühle mich in Gruppen unwohl.',
+        'Ich habe Schwierigkeiten, Gespräche zu beginnen.',
+        'Ich fürchte mich vor dem Sprechen in der Öffentlichkeit.',
+        'Ich vermeide Augenkontakt.',
+        'Ich fühle mich nach sozialen Interaktionen erschöpft.'
+      ], bands:[
+        {max:10, label:'Geringe soziale Angst', advice:'Du bist sozial komfortabel. Weiter so.'},
+        {max:20, label:'Moderate soziale Angst', advice:'Soziale Situationen kosten dich Energie. Graduelle Exposition und Selbstmitgefühl helfen.'},
+        {max:30, label:'Hohe soziale Angst', advice:'Deutliche soziale Angst. Professionelle Unterstützung (z.B. KVT) empfohlen.'}
+      ]},
+      { id:'resilience', name:'Resilienz-Test', desc:'Wie gut gehst du mit Rückschlägen um?', questions:[
+        'Ich erhole mich schnell von Rückschlägen.',
+        'Ich sehe Herausforderungen als Chancen.',
+        'Ich kann mich an veränderte Situationen anpassen.',
+        'Ich habe ein starkes soziales Netzwerk.',
+        'Ich finde Sinn in schwierigen Situationen.',
+        'Ich bin optimistisch über die Zukunft.',
+        'Ich kann meine Emotionen regulieren.',
+        'Ich lerne aus Fehlern.',
+        'Ich habe gesunde Bewältigungsstrategien.',
+        'Ich fühle mich kontrollfähig.'
+      ], bands:[
+        {max:10, label:'Niedrige Resilienz', advice:'Resilienz kann trainiert werden. Selbstfürsorge, soziale Verbindungen und Bewältigungsstrategien aufbauen.'},
+        {max:20, label:'Moderate Resilienz', advice:'Du hast eine solide Basis. Weiter stärken durch Reflexion und Verbindung.'},
+        {max:30, label:'Hohe Resilienz', advice:'Starke Resilienz. Du gehst gut mit Herausforderungen um.'}
+      ]},
+      { id:'attachment', name:'Bindungsstil-Test', desc:'Wie gestaltest du Beziehungen?', questions:[
+        'Ich fühle mich in Beziehungen sicher und geborgen.',
+        'Ich mache mir Sorgen, dass Partner mich verlassen.',
+        'Ich bin unabhängig und brauche wenig Nähe.',
+        'Ich suche ständig Bestätigung in Beziehungen.',
+        'Ich kann gut mit Konflikten umgehen.',
+        'Ich habe Angst vor Nähe.',
+        'Ich vertraue anderen leicht.',
+        'Ich bin eifersüchtig oder besitzergreifend.',
+        'Ich kann alleine gut sein.',
+        'Ich fühle mich in Beziehungen kontrolliert oder eingeengt.'
+      ], bands:[
+        {max:10, label:'Sicherer Bindungsstil', advice:'Du hast eine sichere Basis in Beziehungen. Weiter so.'},
+        {max:20, label:'Ambivalenter/Vermeidender Stil', advice:'Einige Unsicherheiten in Beziehungen. Selbstreflexion und Kommunikation helfen.'},
+        {max:30, label:'Unsicherer Bindungsstil', advice:'Deutliche Unsicherheiten. Professionelle Unterstützung kann helfen.'}
+      ]},
+      { id:'mindfulness', name:'Achtsamkeits-Test', desc:'Wie achtsam bist du im Alltag?', questions:[
+        'Ich bin im gegenwärtigen Moment präsent.',
+        'Ich bemerke meine Gedanken, ohne mich von ihnen mitreißen zu lassen.',
+        'Ich esse bewusst und langsam.',
+        'Ich bemerke meine körperlichen Empfindungen.',
+        'Ich handle bewusst, nicht automatisch.',
+        'Ich bin nicht in der Vergangenheit oder Zukunft verloren.',
+        'Ich kann Emotionen beobachten, ohne sie zu bewerten.',
+        'Ich bin aufmerksam bei alltäglichen Aktivitäten.',
+        'Ich bemerke die Schönheit um mich herum.',
+        'Ich atme bewusst und tief.'
+      ], bands:[
+        {max:10, label:'Geringe Achtsamkeit', advice:'Achtsamkeit kann trainiert werden. Beginne mit 5 Minuten täglich.'},
+        {max:20, label:'Moderate Achtsamkeit', advice:'Du hast eine solide Basis. Weiter üben.'},
+        {max:30, label:'Hohe Achtsamkeit', advice:'Du bist sehr achtsam. Weiter so.'}
+      ]},
+      { id:'worklife', name:'Work-Life-Balance-Test', desc:'Wie ausgewogen ist dein Leben?', questions:[
+        'Ich habe genug Zeit für Familie und Freunde.',
+        'Ich kann Arbeit und Freizeit trennen.',
+        'Ich mache regelmäßig Pausen.',
+        'Ich habe Hobbys und Interessen außerhalb der Arbeit.',
+        'Ich fühle mich nicht von der Arbeit überwältigt.',
+        'Ich kann "nein" zu Überstunden sagen.',
+        'Ich mache Urlaub und erhole mich.',
+        'Ich habe eine gesunde Beziehung zu Technologie.',
+        'Ich bin mit meiner Work-Life-Balance zufrieden.',
+        'Ich habe Zeit für Selbstfürsorge.'
+      ], bands:[
+        {max:10, label:'Schlechte Balance', advice:'Work-Life-Balance verbessern: Grenzen setzen, Prioritäten, Pausen.'},
+        {max:20, label:'Mittlere Balance', advice:'Einige Verbesserungsmöglichkeiten. Balance bewusst gestalten.'},
+        {max:30, label:'Gute Balance', advice:'Du hast eine gesunde Balance. Weiter so.'}
       ]}
     ];
     // state for current test
