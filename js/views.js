@@ -1293,6 +1293,7 @@
 
   // ---------- Gateway view ----------
   function gateway(){
+    const st = Store.get();
     const waves = [
       { name:'Wave I – Discovery', subtitle:'Focus 10: Körper schläft, Geist wach', tracks:[
         {t:'Orientation', d:'Energie-Konversions-Box, Affirmation, Resonant Tuning, Focus 3. Die Grundwerkzeuge: Box für Sorgen, Affirmation für Intention, Resonant Tuning für Energie.'},
