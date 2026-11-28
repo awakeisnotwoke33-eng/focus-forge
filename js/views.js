@@ -843,10 +843,7 @@
             <label>Kontakt: WhatsApp-Nummer</label>
             <input id="setContactWhatsapp" type="tel" value="${esc(s.contactWhatsapp||'')}" placeholder="+49 ..." style="min-width:240px" />
           </div>
-          <div class="setting-row">
-            <label>Kontakt: Calendly-Link</label>
-            <input id="setContactCalendly" type="text" value="${esc(s.contactCalendly||'')}" placeholder="https://calendly.com/..." style="min-width:240px" />
-          </div>
+
           <div class="setting-row">
             <label>Tägliche Erinnerung (Uhrzeit)</label>
             <input id="setReminderTime" type="time" value="${esc(s.reminderTime||st.user.cueTime||'')}" />
@@ -894,7 +891,6 @@
         s.settings.reminderTime = document.getElementById('setReminderTime').value.trim();
         s.settings.contactEmail = document.getElementById('setContactEmail').value.trim();
         s.settings.contactWhatsapp = document.getElementById('setContactWhatsapp').value.trim();
-        s.settings.contactCalendly = document.getElementById('setContactCalendly').value.trim();
         s.user.profile = document.getElementById('setProfile').value;
         s.user.goal = document.getElementById('setGoal').value.trim();
         s.user.phone = document.getElementById('setPhone').value.trim();
@@ -996,11 +992,9 @@
           <h3>🤝 Unterstützung anfragen</h3>
           <p class="muted small">Möchtest du persönliche Unterstützung bei deiner Entwicklung? Du kannst einen Termin buchen, per WhatsApp schreiben oder eine E-Mail senden.</p>
           <div class="row" style="margin-top:8px">
-            ${st.settings.contactCalendly ? `<a href="${esc(st.settings.contactCalendly)}" target="_blank" rel="noopener" class="btn primary small">📅 Termin buchen</a>` : ''}
-            ${st.settings.contactWhatsapp ? `<a href="https://wa.me/${esc(st.settings.contactWhatsapp.replace(/[^0-9]/g,''))}" target="_blank" rel="noopener" class="btn ghost small">💬 WhatsApp</a>` : ''}
+            ${st.settings.contactWhatsapp ? `<a href="https://wa.me/${esc(st.settings.contactWhatsapp.replace(/[^0-9]/g,''))}" target="_blank" rel="noopener" class="btn primary small">💬 WhatsApp</a>` : ''}
             ${st.settings.contactEmail ? `<a href="mailto:${esc(st.settings.contactEmail)}" class="btn ghost small">✉️ E-Mail</a>` : ''}
           </div>
-          ${!st.settings.contactCalendly && !st.settings.contactWhatsapp && !st.settings.contactEmail ? '<p class="muted small" style="margin-top:8px">Kontaktdaten können in den Einstellungen hinterlegt werden.</p>' : ''}
         </div>
       </section>
     `);
