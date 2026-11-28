@@ -955,6 +955,27 @@
             ${(st.gratitude||[]).slice(-7).reverse().map(g=>`<li><strong>${g.date}</strong>: ${g.items.join(', ')}</li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
           </ul>
         </div>
+
+        <div class="card">
+          <h3>🌱 Weiter das Mindset entwickeln</h3>
+          <p class="muted small">Was beschäftigt dich am meisten? Wähle die Themen, die für dich relevant sind. (Multiple-Choice)</p>
+          <div class="mindset-topics">
+            ${['Selbstwert & Selbstvertrauen','Angst & Sorgen','Perfektionismus','Prokrastination (Mindset)','Beziehungen & Einsamkeit','Sinn & Lebenszweck','Stress & Burnout','Selbstkritik / Innerer Kritiker','Grenzen setzen','Selbstmitgefühl','Emotionale Regulation','Wachstum & Entwicklung'].map(topic=>`
+              <label class="topic-chip ${ (st.user.mindsetTopics||[]).includes(topic)?'selected':'' }">
+                <input type="checkbox" value="${esc(topic)}" ${ (st.user.mindsetTopics||[]).includes(topic)?'checked':'' } style="display:none" />
+                ${esc(topic)}
+              </label>
+            `).join('')}
+          </div>
+          <button class="btn primary small" id="saveTopics" style="margin-top:12px">Themen speichern</button>
+          <p class="muted small" style="margin-top:8px">Basierend auf deiner Auswahl schlagen wir dir passende Methoden und Selbsttests vor.</p>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#2a1a3e,var(--card));border-color:#a78bfa">
+          <h3>📋 Selbsttests (Selbsterkenntnis)</h3>
+          <p class="muted small">Coaching-orientierte Selbsttests – keine medizinische Beratung. Sie helfen dir, dich selbst besser zu verstehen.</p>
+          <button class="btn primary small" onclick="App.navigate('selftests')" style="margin-top:8px">Zu den Selbsttests →</button>
+        </div>
       </section>
     `);
     document.getElementById('saveGratitude')?.addEventListener('click', ()=>{
@@ -971,6 +992,21 @@
       AudioFX.success(); Confetti.burst();
       toast('💙 Gespeichert');
       mindset();
+    });
+    // topic chip selection
+    document.querySelectorAll('.topic-chip').forEach(chip=>{
+      chip.addEventListener('click', ()=>{
+        const cb = chip.querySelector('input');
+        cb.checked = !cb.checked;
+        chip.classList.toggle('selected', cb.checked);
+      });
+    });
+    document.getElementById('saveTopics')?.addEventListener('click', ()=>{
+      const selected = [];
+      document.querySelectorAll('.topic-chip input:checked').forEach(cb=> selected.push(cb.value));
+      Store.update(s=>{ s.user.mindsetTopics = selected; });
+      AudioFX.success();
+      toast('🌱 Themen gespeichert');
     });
   }
 
@@ -1646,6 +1682,242 @@
     });
   }
 
+  // ---------- Self-Tests view ----------
+  function selftests(){
+    const tests = [
+      { id:'adhd', name:'ADHS-Selbsttest', desc:'Aufmerksamkeitsdefizit-/Hyperaktivitäts-Screening (keine Diagnose).', questions:[
+        'Ich habe Schwierigkeiten, bei Aufgaben konzentriert zu bleiben.',
+        'Ich vergesse häufig Dinge oder verliere Gegenstände.',
+        'Ich fange Aufgaben an, aber beende sie selten.',
+        'Ich bin leicht abgelenkt durch äußere Reize.',
+        'Ich habe Schwierigkeiten, Anweisungen zu befolgen.',
+        'Ich bin unruhig oder zappelig.',
+        'Ich unterbreche andere häufig.',
+        'Ich habe Schwierigkeiten, still zu sitzen.',
+        'Ich handle impulsiv, ohne nachzudenken.',
+        'Ich habe Schwierigkeiten, Aufgaben in der richtigen Reihenfolge zu erledigen.',
+        'Ich vermeide Aufgaben, die viel mentale Anstrengung erfordern.',
+        'Ich habe Schwierigkeiten, Zeit einzuschätzen.'
+      ], bands:[
+        {max:12, label:'Wenig Hinweise auf ADHS', advice:'Deine Aufmerksamkeit scheint stabil. Bei Unsicherheit: professionelle Abklärung.'},
+        {max:24, label:'Leichte Hinweise', advice:'Einige Symptome vorhanden. Selbstmanagement-Strategien können helfen. Bei Bedarf: Fachperson konsultieren.'},
+        {max:36, label:'Deutliche Hinweise', advice:'Mehrere Symptome vorhanden. Eine professionelle Abklärung wird empfohlen.'}
+      ]},
+      { id:'anxiety', name:'Angst-Selbsttest (GAD-7 Stil)', desc:'Generalisierte Angststörung – Screening.', questions:[
+        'Ich fühle mich nervös, ängstlich oder angespannt.',
+        'Ich kann Sorgen nicht kontrollieren oder stoppen.',
+        'Ich mache mir zu viele Sorgen über verschiedene Dinge.',
+        'Ich habe Schwierigkeiten zu entspannen.',
+        'Ich bin so unruhig, dass ich nicht stillsitzen kann.',
+        'Ich werde schnell verärgert oder gereizt.',
+        'Ich habe Angst, dass etwas Schlimmes passieren könnte.'
+      ], bands:[
+        {max:4, label:'Minimale Angst', advice:'Keine signifikanten Symptome. Weiter so.'},
+        {max:9, label:'Leichte Angst', advice:'Leichte Symptome. Entspannungstechniken und Selbstfürsorge können helfen.'},
+        {max:14, label:'Mittlere Angst', advice:'Deutliche Symptome. Professionelle Unterstützung empfohlen.'},
+        {max:21, label:'Schwere Angst', advice:'Signifikante Symptome. Bitte konsultiere eine Fachperson.'}
+      ]},
+      { id:'depression', name:'Depression-Selbsttest (PHQ-9 Stil)', desc:'Depressive Symptome – Screening.', questions:[
+        'Ich habe wenig Interesse oder Freude an Aktivitäten.',
+        'Ich fühle mich niedergeschlagen, depressiv oder hoffnungslos.',
+        'Ich habe Schwierigkeiten einzuschlafen, durchzuschlafen oder schlafe zu viel.',
+        'Ich fühle mich müde oder energielos.',
+        'Ich habe wenig Appetit oder esse zu viel.',
+        'Ich fühle mich schlecht über mich selbst oder als Versager.',
+        'Ich habe Schwierigkeiten, mich zu konzentrieren.',
+        'Ich bewege mich sehr langsam oder bin sehr unruhig.',
+        'Ich habe Gedanken, dass ich lieber tot wäre oder mir Schaden zufügen möchte.'
+      ], bands:[
+        {max:4, label:'Minimal', advice:'Keine signifikanten Symptome.'},
+        {max:9, label:'Leicht', advice:'Leichte Symptome. Selbstfürsorge und Bewegung können helfen.'},
+        {max:14, label:'Mittel', advice:'Deutliche Symptome. Professionelle Unterstützung empfohlen.'},
+        {max:19, label:'Mäßig schwer', advice:'Signifikante Symptome. Bitte konsultiere eine Fachperson.'},
+        {max:27, label:'Schwer', advice:'Schwere Symptome. Bitte suche professionelle Hilfe.'}
+      ]},
+      { id:'perfectionism', name:'Perfektionismus-Test', desc:'Wie stark beeinflusst Perfektionismus dein Leben?', questions:[
+        'Ich setze mir unrealistisch hohe Standards.',
+        'Ich bin sehr selbstkritisch, wenn ich Fehler mache.',
+        'Ich verschiebe Aufgaben, weil sie nicht perfekt sein werden.',
+        'Ich vergleiche mich ständig mit anderen.',
+        'Ich fühle mich nie "gut genug".',
+        'Ich habe Angst vor Kritik.',
+        'Ich arbeite übermäßig lange an Details.',
+        'Ich vermeide neue Dinge aus Angst vor Fehlern.',
+        'Ich bin unzufrieden, auch wenn ich gut abgeschnitten habe.',
+        'Mein Selbstwert hängt von meinen Leistungen ab.'
+      ], bands:[
+        {max:10, label:'Geringer Perfektionismus', advice:'Du hast gesunde Standards. Weiter so.'},
+        {max:20, label:'Moderater Perfektionismus', advice:'Perfektionismus beeinflusst dich. "Done > Perfect" üben.'},
+        {max:30, label:'Hoher Perfektionismus', advice:'Starker Perfektionismus. Selbstmitgefühl und "Good enough" trainieren. Coaching kann helfen.'}
+      ]},
+      { id:'burnout', name:'Burnout-Test', desc:'Erschöpfung und Ausbrennen – Screening.', questions:[
+        'Ich fühle mich emotional erschöpft.',
+        'Ich bin morgens schon müde, bevor der Tag beginnt.',
+        'Ich habe das Gefühl, nichts mehr zu leisten.',
+        'Ich habe das Gefühl, dass meine Arbeit sinnlos ist.',
+        'Ich bin zynisch oder desillusioniert.',
+        'Ich habe Schwierigkeiten, mich zu konzentrieren.',
+        'Ich vernachlässige meine Gesundheit (Schlaf, Essen, Bewegung).',
+        'Ich fühle mich von allem überfordert.',
+        'Ich habe das Gefühl, dass niemand versteht, wie ich mich fühle.',
+        'Ich habe das Gefühl, dass ich versage.'
+      ], bands:[
+        {max:10, label:'Kein Burnout', advice:'Du bist in Balance. Weiter so.'},
+        {max:20, label:'Frühe Anzeichen', advice:'Erste Anzeichen von Erschöpfung. Pausen einlegen, Grenzen setzen.'},
+        {max:30, label:'Burnout-Gefahr', advice:'Deutliche Anzeichen. Professionelle Unterstützung und Veränderungen empfohlen.'}
+      ]},
+      { id:'stress', name:'Stress-Level-Test', desc:'Wie gestresst bist du aktuell?', questions:[
+        'Ich habe zu viel zu tun und zu wenig Zeit.',
+        'Ich kann nicht abschalten, auch in der Freizeit.',
+        'Ich habe körperliche Symptome (Kopfschmerzen, Verspannungen, Magen).',
+        'Ich schlafe schlecht.',
+        'Ich bin leicht reizbar.',
+        'Ich habe das Gefühl, die Kontrolle zu verlieren.',
+        'Ich habe keine Zeit für mich selbst.',
+        'Ich vernachlässige soziale Kontakte.',
+        'Ich fühle mich überfordert.',
+        'Ich habe das Gefühl, dass ich nie genug mache.'
+      ], bands:[
+        {max:10, label:'Niedriger Stress', advice:'Du managst Stress gut. Weiter so.'},
+        {max:20, label:'Moderater Stress', advice:'Stress ist spürbar. Entspannungstechniken und Priorisierung helfen.'},
+        {max:30, label:'Hoher Stress', advice:'Hoher Stresslevel. Pausen, Grenzen und ggf. professionelle Hilfe empfohlen.'}
+      ]},
+      { id:'selfworth', name:'Selbstwert-Test', desc:'Wie ist dein Verhältnis zu dir selbst?', questions:[
+        'Ich bin mit mir selbst zufrieden.',
+        'Ich akzeptiere meine Fehler und Schwächen.',
+        'Ich glaube, dass ich wertvoll bin, unabhängig von Leistungen.',
+        'Ich kann Komplimente annehmen.',
+        'Ich vergleiche mich nicht ständig mit anderen.',
+        'Ich bin stolz auf mich, auch ohne äußere Bestätigung.',
+        'Ich erlaube mir, "nein" zu sagen.',
+        'Ich behandle mich selbst mit Freundlichkeit.',
+        'Ich vertraue meinen Fähigkeiten.',
+        'Ich fühle mich würdig, geliebt zu werden.'
+      ], bands:[
+        {max:10, label:'Niedriger Selbstwert', advice:'Selbstwert kann gestärkt werden. Selbstmitgefühl und Selbstfürsorge üben. Coaching kann helfen.'},
+        {max:20, label:'Moderater Selbstwert', advice:'Du hast ein solides Selbstwertgefühl. Weiter an dir arbeiten.'},
+        {max:30, label:'Hoher Selbstwert', advice:'Starker Selbstwert. Du hast eine gesunde Beziehung zu dir selbst.'}
+      ]},
+      { id:'sleep', name:'Schlafqualität-Test', desc:'Wie gut schläfst du?', questions:[
+        'Ich schlafe in weniger als 30 Minuten ein.',
+        'Ich schlafe durch, ohne aufzuwachen.',
+        'Ich wache ausgeruht auf.',
+        'Ich habe eine regelmäßige Schlafenszeit.',
+        'Ich schlafe 7-9 Stunden.',
+        'Ich vermeide Bildschirme 1 Stunde vor dem Schlaf.',
+        'Ich habe eine dunkle, ruhige Schlafumgebung.',
+        'Ich fühle mich tagsüber nicht übermäßig müde.',
+        'Ich habe keine Schlafstörungen (Schnarchen, Apnoe).',
+        'Ich bin mit meiner Schlafqualität zufrieden.'
+      ], bands:[
+        {max:10, label:'Schlechte Schlafqualität', advice:'Schlafhygiene verbessern: feste Zeiten, dunkler Raum, Bildschirmfreiheit. Bei anhaltenden Problemen: Fachperson.'},
+        {max:20, label:'Mittlere Schlafqualität', advice:'Einige Verbesserungsmöglichkeiten. Schlafhygiene optimieren.'},
+        {max:30, label:'Gute Schlafqualität', advice:'Du schläfst gut. Weiter so.'}
+      ]}
+    ];
+    // state for current test
+    let currentTest = null;
+    let testAnswers = {};
+    html(`
+      <section class="view selftests">
+        <div class="hero">
+          <h1>📋 Selbsttests (Selbsterkenntnis)</h1>
+          <p class="muted">Coaching-orientierte Selbsttests – <strong>keine medizinische Beratung</strong>. Sie helfen dir, dich selbst besser zu verstehen. Bei anhaltenden Beschwerden: professionelle Hilfe suchen.</p>
+        </div>
+        <div class="card" style="background:linear-gradient(135deg,#3a1a1a,var(--card));border-color:#ef4444">
+          <p class="muted small">⚠️ <strong>Wichtiger Hinweis:</strong> Diese Tests sind Selbsteinschätzungen, keine Diagnosen. Sie ersetzen keine medizinische oder psychologische Beratung. Bei gesundheitlichen Beschwerden wende dich an einen Arzt oder Therapeuten.</p>
+        </div>
+        <div id="testList" class="card">
+          <h3>Verfügbare Tests</h3>
+          <div class="test-grid">
+            ${tests.map(t=>`<button class="test-btn" data-test="${t.id}">${esc(t.name)}<span class="muted small" style="display:block;margin-top:4px">${esc(t.desc)}</span></button>`).join('')}
+          </div>
+        </div>
+        <div id="testArea" style="display:none"></div>
+        <div id="testResult" style="display:none"></div>
+      </section>
+    `);
+    // store tests globally for access
+    window._selfTests = tests;
+    document.querySelectorAll('.test-btn').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const test = tests.find(t=>t.id===b.dataset.test);
+        if(!test) return;
+        currentTest = test;
+        testAnswers = {};
+        document.getElementById('testList').style.display='none';
+        const area = document.getElementById('testArea');
+        area.style.display='block';
+        area.innerHTML = `
+          <div class="card">
+            <h3>${esc(test.name)}</h3>
+            <p class="muted small">${esc(test.desc)}</p>
+            ${test.questions.map((q,qi)=>`
+              <div class="test-q">
+                <p class="tq-text">${qi+1}. ${esc(q)}</p>
+                <div class="tq-options">
+                  ${[0,1,2,3].map(v=>`<label class="tq-opt"><input type="radio" name="q${qi}" value="${v}" /> ${['Nie','Selten','Oft','Immer'][v]}</label>`).join('')}
+                </div>
+              </div>
+            `).join('')}
+            <button class="btn primary" id="submitTest" style="margin-top:12px">Auswerten</button>
+            <button class="btn ghost small" id="backToTests" style="margin-top:12px;margin-left:8px">Zurück</button>
+          </div>
+        `;
+        document.getElementById('backToTests')?.addEventListener('click', ()=>{
+          document.getElementById('testArea').style.display='none';
+          document.getElementById('testResult').style.display='none';
+          document.getElementById('testList').style.display='block';
+          currentTest=null;
+        });
+        document.getElementById('submitTest')?.addEventListener('click', ()=>{
+          // collect answers
+          let total = 0;
+          let allAnswered = true;
+          test.questions.forEach((q,qi)=>{
+            const sel = document.querySelector(`input[name="q${qi}"]:checked`);
+            if(!sel){ allAnswered=false; return; }
+            total += +sel.value;
+          });
+          if(!allAnswered){ toast('⚠️ Bitte alle Fragen beantworten'); return; }
+          // find band
+          const band = test.bands.find(b=> total<=b.max) || test.bands[test.bands.length-1];
+          const resultEl = document.getElementById('testResult');
+          resultEl.style.display='block';
+          resultEl.innerHTML = `
+            <div class="card">
+              <h3>Ergebnis: ${esc(test.name)}</h3>
+              <div class="stat-card" style="margin:12px 0"><div class="stat-val">${total}</div><div class="stat-label">von ${test.questions.length*3} Punkten</div></div>
+              <p><strong>${esc(band.label)}</strong></p>
+              <p class="muted small" style="margin-top:8px">${esc(band.advice)}</p>
+              <p class="muted small" style="margin-top:12px">⚠️ Keine medizinische Diagnose. Bei anhaltenden Beschwerden: Fachperson konsultieren.</p>
+              <button class="btn ghost small" id="retryTest" style="margin-top:8px">Nochmal</button>
+              <button class="btn ghost small" id="backToTests2" style="margin-top:8px;margin-left:8px">Zurück zur Übersicht</button>
+            </div>
+          `;
+          document.getElementById('retryTest')?.addEventListener('click', ()=>{
+            resultEl.style.display='none';
+            // re-render test
+            const btn = document.querySelector(`.test-btn[data-test="${test.id}"]`);
+            if(btn) btn.click();
+          });
+          document.getElementById('backToTests2')?.addEventListener('click', ()=>{
+            document.getElementById('testArea').style.display='none';
+            document.getElementById('testResult').style.display='none';
+            document.getElementById('testList').style.display='block';
+            currentTest=null;
+          });
+          // save result
+          Store.update(s=>{
+            if(!s.selfTests) s.selfTests={};
+            s.selfTests[test.id] = {score:total, date:todayKey(), band:band.label};
+          });
+          AudioFX.success();
+        });
+      });
+    });
+  }
+
   // ---------- Mood modal ----------
   function showMoodModal(){
     const overlay = document.createElement('div');
@@ -1671,7 +1943,7 @@
 
   window.showMoodModal = showMoodModal;
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy };
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests };
 
   // helpers
   function toast(msg){
