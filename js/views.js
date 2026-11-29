@@ -186,6 +186,12 @@
           <button class="btn primary small" onclick="App.navigate('alchemy')" style="margin-top:8px">Zur Alchemie →</button>
         </div>
 
+        <div class="card" style="background:linear-gradient(135deg,#1a3a2a,var(--card));border-color:#22c55e">
+          <h3>🤝 Beziehungen</h3>
+          <p class="muted small">Die #1 Lebensbereich nach Gesundheit. Beziehungs-Journal, Kommunikations-Übungen, soziale Batterie.</p>
+          <button class="btn primary small" onclick="App.navigate('relationships')" style="margin-top:8px">Zu Beziehungen →</button>
+        </div>
+
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-val" id="streakVal">${st.streak.current}</div><div class="stat-label" data-i18n="home.streak">Streak</div></div>
           <div class="stat-card"><div class="stat-val">${todayMin}</div><div class="stat-label" data-i18n="home.focusTime">Fokuszeit heute</div></div>
@@ -700,6 +706,49 @@
             <div><strong>${st.wins.filter(w=>new Date(w.date)>=weekStart).length}</strong> Wins</div>
           </div>
           <div class="muted small">Methoden diese Woche: ${[...new Set(weekSessions.map(s=>s.method))].map(id=>window.methodById(id)?.icon).join(' ')||'—'}</div>
+        </div>
+
+        <div class="card">
+          <h3>🔍 Pattern Report (Daten zu Einsicht)</h3>
+          ${(() => {
+            const sessions = st.sessions||[];
+            if(sessions.length < 3) return '<p class="muted small">Noch zu wenig Daten. Nach 3+ Sessions erscheint hier dein Pattern Report.</p>';
+            // day-of-week analysis
+            const dayCounts = [0,0,0,0,0,0,0];
+            const dayNames = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+            sessions.forEach(s=>{ if(s.startedAt){ const d=new Date(s.startedAt).getDay(); dayCounts[d]++; } });
+            const maxDay = dayCounts.indexOf(Math.max(...dayCounts));
+            // time-of-day analysis
+            const hourCounts = {};
+            sessions.forEach(s=>{ if(s.startedAt){ const h=new Date(s.startedAt).getHours(); hourCounts[h]=(hourCounts[h]||0)+1; } });
+            const peakHour = Object.entries(hourCounts).sort((a,b)=>b[1]-a[1])[0];
+            // method effectiveness
+            const methodStats = {};
+            sessions.forEach(s=>{
+              if(!methodStats[s.method]) methodStats[s.method]={total:0, done:0};
+              methodStats[s.method].total++;
+              if(s.completed) methodStats[s.method].done++;
+            });
+            const bestMethod = Object.entries(methodStats).sort((a,b)=> (b[1].done/b[1].total)-(a[1].done/a[1].total))[0];
+            const bestMethodName = bestMethod ? (window.methodById(bestMethod[0]) ? window.methodName(window.methodById(bestMethod[0])) : bestMethod[0]) : '—';
+            const bestMethodRate = bestMethod ? Math.round(bestMethod[1].done/bestMethod[1].total*100) : 0;
+            // mood correlation
+            const moodSessions = sessions.filter(s=>s.moodBefore);
+            const avgMood = moodSessions.length ? (moodSessions.reduce((a,s)=>a+s.moodBefore,0)/moodSessions.length).toFixed(1) : '—';
+            const avgMoodAfter = moodSessions.filter(s=>s.moodAfter).length ? (moodSessions.filter(s=>s.moodAfter).reduce((a,s)=>a+s.moodAfter,0)/moodSessions.filter(s=>s.moodAfter).length).toFixed(1) : '—';
+            // streak info
+            const totalMin = sessions.reduce((a,s)=>a+(s.duration||0),0);
+            return `
+              <div class="pattern-grid">
+                <div class="pattern-item"><strong>Peak-Tag:</strong> ${dayNames[maxDay]} (${dayCounts[maxDay]} Sessions)</div>
+                <div class="pattern-item"><strong>Peak-Stunde:</strong> ${peakHour ? peakHour[0]+':00 Uhr' : '—'} (${peakHour ? peakHour[1] : 0}×)</div>
+                <div class="pattern-item"><strong>Beste Methode:</strong> ${esc(bestMethodName)} (${bestMethodRate}% Abschluss)</div>
+                <div class="pattern-item"><strong>Stimmung:</strong> Vor Session ${avgMood}/5 → Nach Session ${avgMoodAfter}/5</div>
+                <div class="pattern-item"><strong>Gesamt:</strong> ${sessions.length} Sessions · ${totalMin} Min · ${st.tasks.filter(t=>t.done).length} Aufgaben erledigt</div>
+              </div>
+              <p class="muted small" style="margin-top:8px">Diese Muster werden genauer, je mehr Daten du sammelst. Weiter so!</p>
+            `;
+          })()}
         </div>
 
         <div class="card">
@@ -1282,6 +1331,44 @@
           <p class="muted small">Hake ab, was du heute gemacht hast. (Lokal gespeichert, keine Bewertung.)</p>
         </div>
         ` : '<div class="card"><p class="muted">Wähle oben ein Ziel, um Übungen zu sehen.</p></div>'}
+
+        <div class="card">
+          <h3>😴 Schlaf-Tracker</h3>
+          <p class="muted small">Logge deinen Schlaf. Muster erkennen, Qualität verbessern.</p>
+          <div class="row" style="margin-top:8px">
+            <div class="field" style="flex:1"><label>Schlafenszeit</label><input id="sleepBed" type="time" value="${esc((st.sleepLog||[]).find(s=>s.date===todayKey())?.bed||'')}" /></div>
+            <div class="field" style="flex:1"><label>Aufwachzeit</label><input id="sleepWake" type="time" value="${esc((st.sleepLog||[]).find(s=>s.date===todayKey())?.wake||'')}" /></div>
+          </div>
+          <div class="field">
+            <label>Schlafqualität (1-5)</label>
+            <div class="emoji-scale" id="sleepQuality">
+              ${['😫','😕','😐','🙂','😄'].map((e,i)=>`<button class="scale-btn ${((st.sleepLog||[]).find(s=>s.date===todayKey())?.quality===(i+1))?'selected':''}" data-q="${i+1}">${e}</button>`).join('')}
+            </div>
+          </div>
+          <button class="btn primary small" id="saveSleep">Speichern</button>
+          <div class="muted small" style="margin-top:8px">Durchschnitt: ${(() => { const logs=(st.sleepLog||[]).slice(-7); if(!logs.length) return '—'; const avg=logs.reduce((a,s)=>a+(s.quality||0),0)/logs.length; return avg.toFixed(1)+' / 5'; })()}</div>
+        </div>
+
+        <div class="card">
+          <h3>💧 Hydration-Tracker</h3>
+          <p class="muted small">Ziel: 2 Liter pro Tag. Tippe auf + für jedes Glas (250ml).</p>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:8px">
+            <button class="btn ghost" id="hydMinus">−</button>
+            <div class="stat-val" id="hydCount">${(st.hydration||[]).find(h=>h.date===todayKey())?.glasses||0}</div>
+            <button class="btn primary" id="hydPlus">+</button>
+            <span class="muted small">Gläser (250ml)</span>
+          </div>
+          <div class="js-bar" style="margin-top:8px"><div class="js-fill" id="hydBar" style="width:${Math.min(100,((st.hydration||[]).find(h=>h.date===todayKey())?.glasses||0)/8*100)}%"></div></div>
+        </div>
+
+        <div class="card">
+          <h3>🏃 Bewegungs-Reminder</h3>
+          <p class="muted small">Mikro-Bewegungen alle 60 Minuten. Hake ab, was du heute gemacht hast.</p>
+          <ul class="health-ex-list">
+            ${['2 Min. Dehnen','10 Kniebeugen','1 Min. Atemübung (Box Breathing)','10 Min. Spaziergang','Schulter/Nacken lockern','Augen entspannen (20-20-20)'].map(e=>`<li><label><input type="checkbox" class="move-check" data-move="${esc(e)}" ${((st.movementLog||[]).find(m=>m.date===todayKey())?.moves||[]).includes(e)?'checked':''} /> ${esc(e)}</label></li>`).join('')}
+          </ul>
+          <p class="muted small" style="margin-top:8px">Bewegung ist keine Strafe – sie ist ein Geschenk an deinen Körper.</p>
+        </div>
         <div class="card">
           <h3>Gesundheits-Journey</h3>
           <p class="muted small">3 Dankbarkeiten → 3 Fokus-Sessions → Gesundheitsziel wählen → Gesundheit freigeschaltet. ✅</p>
@@ -1294,6 +1381,54 @@
       toast('💚 Gesundheitsziel gesetzt');
       health();
     }));
+    // sleep quality selection
+    document.querySelectorAll('#sleepQuality .scale-btn').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        document.querySelectorAll('#sleepQuality .scale-btn').forEach(x=>x.classList.remove('selected'));
+        b.classList.add('selected');
+      });
+    });
+    document.getElementById('saveSleep')?.addEventListener('click', ()=>{
+      const bed = document.getElementById('sleepBed').value;
+      const wake = document.getElementById('sleepWake').value;
+      const qBtn = document.querySelector('#sleepQuality .scale-btn.selected');
+      const quality = qBtn ? +qBtn.dataset.q : 0;
+      Store.update(s=>{
+        if(!s.sleepLog) s.sleepLog=[];
+        s.sleepLog = s.sleepLog.filter(x=>x.date!==todayKey());
+        s.sleepLog.push({date:todayKey(), bed, wake, quality});
+      });
+      AudioFX.success();
+      toast('😴 Schlaf geloggt');
+      health();
+    });
+    // hydration
+    const updateHyd = (delta) => {
+      Store.update(s=>{
+        if(!s.hydration) s.hydration=[];
+        let entry = s.hydration.find(h=>h.date===todayKey());
+        if(!entry){ entry={date:todayKey(), glasses:0}; s.hydration.push(entry); }
+        entry.glasses = Math.max(0, (entry.glasses||0)+delta);
+      });
+      const g = (Store.get().hydration||[]).find(h=>h.date===todayKey())?.glasses||0;
+      document.getElementById('hydCount').textContent = g;
+      document.getElementById('hydBar').style.width = Math.min(100, g/8*100)+'%';
+    };
+    document.getElementById('hydPlus')?.addEventListener('click', ()=>{ updateHyd(1); AudioFX.click(); });
+    document.getElementById('hydMinus')?.addEventListener('click', ()=>{ updateHyd(-1); AudioFX.click(); });
+    // movement checkboxes
+    document.querySelectorAll('.move-check').forEach(cb=>{
+      cb.addEventListener('change', ()=>{
+        Store.update(s=>{
+          if(!s.movementLog) s.movementLog=[];
+          let entry = s.movementLog.find(m=>m.date===todayKey());
+          if(!entry){ entry={date:todayKey(), moves:[]}; s.movementLog.push(entry); }
+          if(cb.checked){ if(!entry.moves.includes(cb.dataset.move)) entry.moves.push(cb.dataset.move); }
+          else { entry.moves = entry.moves.filter(m=>m!==cb.dataset.move); }
+        });
+        AudioFX.click();
+      });
+    });
   }
 
   // ---------- Gateway view ----------
@@ -2100,6 +2235,84 @@
     });
   }
 
+  // ---------- Relationships view ----------
+  function relationships(){
+    const st = Store.get();
+    const today = todayKey();
+    const rels = st.relationships||[];
+    const todayRel = rels.find(r=>r.date===today);
+    const commEx = ['Aktives Zuhören (5 Min.)','Grenzen setzen (sagen was du brauchst)','Konflikt ansprechen (Ich-Botschaft)','Dankbarkeit ausdrücken (jemandem sagen, dass er/sie wichtig ist)','Qualitätszeit (30 Min. ohne Handy)','Empathie-Übung (Perspektive wechseln)','Verzeihen (einen Groll loslassen)','Ehrliches Feedback geben'];
+    html(`
+      <section class="view relationships">
+        <div class="hero">
+          <h1>🤝 Beziehungen & Soziales</h1>
+          <p class="muted">Die #1 Lebensbereich nach Gesundheit. Beziehungen machen uns menschlich.</p>
+        </div>
+        <div class="card">
+          <h3>Soziale Batterie</h3>
+          <p class="muted small">Wie voll ist deine soziale Batterie heute?</p>
+          <div class="emoji-scale" id="socialBattery" style="justify-content:center;margin:12px 0">
+            ${['🪫','🔋','⚡','🔥','🚀'].map((e,i)=>`<button class="scale-btn ${todayRel?.battery===(i+1)?'selected':''}" data-bat="${i+1}">${e}</button>`).join('')}
+          </div>
+          <p class="muted small">Introvertiert? Extrovertiert? Beides ist okay. Höre auf deine Batterie.</p>
+        </div>
+        <div class="card">
+          <h3>Beziehungs-Journal (heute)</h3>
+          <p class="muted small">Für wen bist du heute dankbar? Was war eine schöne Interaktion?</p>
+          <textarea id="relText" rows="3" placeholder="Heute war ich dankbar für...">${esc(todayRel?.text||'')}</textarea>
+          <button class="btn primary small" id="saveRel" style="margin-top:8px">Speichern</button>
+        </div>
+        <div class="card">
+          <h3>Kommunikations-Übungen</h3>
+          <p class="muted small">Hake ab, was du heute gemacht hast.</p>
+          <ul class="health-ex-list">
+            ${commEx.map(e=>`<li><label><input type="checkbox" class="comm-check" data-comm="${esc(e)}" ${((rels.find(r=>r.date===today)?.comms)||[]).includes(e)?'checked':''} /> ${esc(e)}</label></li>`).join('')}
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Letzte Einträge</h3>
+          <ul class="wins-list">
+            ${rels.slice(-7).reverse().map(r=>`<li><strong>${r.date}</strong>: ${esc(r.text||'—')} ${r.battery?['','🪫','🔋','⚡','🔥','🚀'][r.battery]:''}</li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
+          </ul>
+        </div>
+      </section>
+    `);
+    // social battery
+    document.querySelectorAll('#socialBattery .scale-btn').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        document.querySelectorAll('#socialBattery .scale-btn').forEach(x=>x.classList.remove('selected'));
+        b.classList.add('selected');
+      });
+    });
+    document.getElementById('saveRel')?.addEventListener('click', ()=>{
+      const text = document.getElementById('relText').value.trim();
+      const batBtn = document.querySelector('#socialBattery .scale-btn.selected');
+      const battery = batBtn ? +batBtn.dataset.bat : 0;
+      Store.update(s=>{
+        if(!s.relationships) s.relationships=[];
+        s.relationships = s.relationships.filter(r=>r.date!==today);
+        s.relationships.push({date:today, text, battery, comms: (s.relationships.find(r=>r.date===today)?.comms)||[]});
+        s.xp += 3; recalcLevel(s);
+      });
+      AudioFX.success();
+      toast('🤝 Gespeichert');
+      relationships();
+    });
+    // comm checkboxes
+    document.querySelectorAll('.comm-check').forEach(cb=>{
+      cb.addEventListener('change', ()=>{
+        Store.update(s=>{
+          if(!s.relationships) s.relationships=[];
+          let entry = s.relationships.find(r=>r.date===today);
+          if(!entry){ entry={date:today, text:'', battery:0, comms:[]}; s.relationships.push(entry); }
+          if(cb.checked){ if(!entry.comms.includes(cb.dataset.comm)) entry.comms.push(cb.dataset.comm); }
+          else { entry.comms = entry.comms.filter(c=>c!==cb.dataset.comm); }
+        });
+        AudioFX.click();
+      });
+    });
+  }
+
   // ---------- Mood modal ----------
   function showMoodModal(){
     const overlay = document.createElement('div');
@@ -2125,7 +2338,7 @@
 
   window.showMoodModal = showMoodModal;
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests };
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships };
 
   // helpers
   function toast(msg){
