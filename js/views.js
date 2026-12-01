@@ -192,6 +192,30 @@
           <button class="btn primary small" onclick="App.navigate('relationships')" style="margin-top:8px">Zu Beziehungen →</button>
         </div>
 
+        <div class="card" style="background:linear-gradient(135deg,#1a2a1a,var(--card));border-color:#4ade80">
+          <h3>✅ Habit Tracker</h3>
+          <p class="muted small">Tägliche Gewohnheiten granular tracken. Streaks pro Habit, 7-Tage-Übersicht.</p>
+          <button class="btn primary small" onclick="App.navigate('habits')" style="margin-top:8px">Zum Tracker →</button>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#2a2a1a,var(--card));border-color:#fbbf24">
+          <h3>💰 Finanzen</h3>
+          <p class="muted small">Bewusstsein statt Budget. Einnahmen/Ausgaben tracken, Muster erkennen.</p>
+          <button class="btn primary small" onclick="App.navigate('finances')" style="margin-top:8px">Zu Finanzen →</button>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#1a1a2a,var(--card));border-color:#818cf8">
+          <h3>📚 Lernen</h3>
+          <p class="muted small">Spaced Repetition, Active Recall, Feynman-Technik. Lernen als Gewohnheit.</p>
+          <button class="btn primary small" onclick="App.navigate('learning')" style="margin-top:8px">Zum Lernen →</button>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg,#2a1a2a,var(--card));border-color:#c084fc">
+          <h3>🎨 Kreativität</h3>
+          <p class="muted small">Ideen sammeln, kreativ werden, ausdrücken. Kreativität als Gewohnheit.</p>
+          <button class="btn primary small" onclick="App.navigate('creativity')" style="margin-top:8px">Zur Kreativität →</button>
+        </div>
+
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-val" id="streakVal">${st.streak.current}</div><div class="stat-label" data-i18n="home.streak">Streak</div></div>
           <div class="stat-card"><div class="stat-val">${todayMin}</div><div class="stat-label" data-i18n="home.focusTime">Fokuszeit heute</div></div>
@@ -2313,6 +2337,316 @@
     });
   }
 
+  // ---------- Habit Tracker view ----------
+  function habits(){
+    const st = Store.get();
+    const today = todayKey();
+    const habits = st.habits||[];
+    html(`
+      <section class="view habits">
+        <div class="hero">
+          <h1>✅ Habit Tracker</h1>
+          <p class="muted">Tägliche Gewohnheiten – granular, nicht nur Streaks. Jeder Tag zählt.</p>
+        </div>
+        <div class="card">
+          <h3>Neue Gewohnheit</h3>
+          <div class="row">
+            <input id="habitName" type="text" placeholder="z.B. 10 Min. lesen" style="flex:1" />
+            <select id="habitFreq">
+              <option value="daily">Täglich</option>
+              <option value="weekdays">Werktags</option>
+              <option value="weekly">Wöchentlich</option>
+            </select>
+            <button class="btn primary small" id="addHabit">+</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Heute (${today})</h3>
+          ${habits.length===0 ? '<p class="muted small">Noch keine Gewohnheiten. Füge oben eine hinzu.</p>' : `
+          <ul class="habit-list">
+            ${habits.map((h,hi)=>{
+              const todayDone = (h.log||[]).includes(today);
+              const streak = calcHabitStreak(h);
+              return `<li class="habit-item ${todayDone?'done':''}">
+                <button class="habit-check ${todayDone?'checked':''}" data-habit="${hi}">${todayDone?'✅':'⬜'}</button>
+                <div class="habit-info">
+                  <div class="habit-name">${esc(h.name)}</div>
+                  <div class="muted small">${h.freq==='daily'?'Täglich':h.freq==='weekdays'?'Werktags':'Wöchentlich'} · Streak: ${streak} Tage · ${ (h.log||[]).length } Gesamt</div>
+                </div>
+                <button class="icon-btn" data-delhabit="${hi}" title="Löschen">🗑️</button>
+              </li>`;
+            }).join('')}
+          </ul>
+          `}
+        </div>
+        <div class="card">
+          <h3>Letzte 7 Tage</h3>
+          <div class="habit-calendar">
+            ${(() => {
+              const days = [];
+              for(let i=6;i>=0;i--){
+                const d = new Date(); d.setDate(d.getDate()-i);
+                const key = d.toISOString().slice(0,10);
+                const dayName = d.toLocaleDateString('de-DE',{weekday:'short'});
+                const doneCount = habits.filter(h=>(h.log||[]).includes(key)).length;
+                const total = habits.length;
+                days.push({key, dayName, doneCount, total});
+              }
+              return days.map(d=>`
+                <div class="habit-day ${d.doneCount===d.total && d.total>0?'full':''}">
+                  <div class="hd-name">${d.dayName}</div>
+                  <div class="hd-count">${d.doneCount}/${d.total}</div>
+                </div>
+              `).join('');
+            })()}
+          </div>
+        </div>
+      </section>
+    `);
+    function calcHabitStreak(h){
+      const log = h.log||[];
+      let streak=0;
+      const d = new Date();
+      for(let i=0;i<365;i++){
+        const key = d.toISOString().slice(0,10);
+        if(log.includes(key)){ streak++; d.setDate(d.getDate()-1); }
+        else break;
+      }
+      return streak;
+    }
+    document.getElementById('addHabit')?.addEventListener('click', ()=>{
+      const name = document.getElementById('habitName').value.trim();
+      if(!name){ toast('⚠️'); return; }
+      const freq = document.getElementById('habitFreq').value;
+      Store.update(s=>{
+        if(!s.habits) s.habits=[];
+        s.habits.push({name, freq, log:[], created:today});
+      });
+      AudioFX.success();
+      toast('✅ Gewohnheit hinzugefügt');
+      habits();
+    });
+    document.querySelectorAll('.habit-check').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const hi = +b.dataset.habit;
+        Store.update(s=>{
+          const h = s.habits[hi];
+          if(!h.log) h.log=[];
+          if(h.log.includes(today)){ h.log = h.log.filter(d=>d!==today); }
+          else { h.log.push(today); }
+        });
+        AudioFX.click();
+        habits();
+      });
+    });
+    document.querySelectorAll('[data-delhabit]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        if(!confirm('Löschen?')) return;
+        Store.update(s=>{ s.habits.splice(+b.dataset.delhabit,1); });
+        toast('🗑️');
+        habits();
+      });
+    });
+  }
+
+  // ---------- Finances view ----------
+  function finances(){
+    const st = Store.get();
+    const today = todayKey();
+    const entries = st.finances||[];
+    const thisMonth = today.slice(0,7);
+    const monthEntries = entries.filter(e=>e.date.startsWith(thisMonth));
+    const income = monthEntries.filter(e=>e.type==='income').reduce((a,e)=>a+e.amount,0);
+    const expense = monthEntries.filter(e=>e.type==='expense').reduce((a,e)=>a+e.amount,0);
+    const balance = income - expense;
+    html(`
+      <section class="view finances">
+        <div class="hero">
+          <h1>💰 Finanzen</h1>
+          <p class="muted">Bewusstsein statt Budget. Einfach tracken, Muster erkennen.</p>
+        </div>
+        <div class="card">
+          <h3>Diesen Monat (${thisMonth})</h3>
+          <div class="weekly-grid">
+            <div><strong style="color:var(--success)">+${income.toFixed(2)} €</strong><br/><span class="muted small">Einnahmen</span></div>
+            <div><strong style="color:var(--danger)">-${expense.toFixed(2)} €</strong><br/><span class="muted small">Ausgaben</span></div>
+            <div><strong style="color:${balance>=0?'var(--success)':'var(--danger)'}">${balance.toFixed(2)} €</strong><br/><span class="muted small">Saldo</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Neuer Eintrag</h3>
+          <div class="row">
+            <select id="finType">
+              <option value="expense">Ausgabe</option>
+              <option value="income">Einnahme</option>
+            </select>
+            <input id="finAmount" type="number" step="0.01" placeholder="Betrag (€)" style="flex:1" />
+            <input id="finCategory" type="text" placeholder="Kategorie" style="flex:1" />
+            <input id="finNote" type="text" placeholder="Notiz" style="flex:1" />
+            <button class="btn primary small" id="addFin">+</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Letzte Einträge</h3>
+          <ul class="wins-list">
+            ${entries.slice(-15).reverse().map(e=>`<li><span style="color:${e.type==='income'?'var(--success)':'var(--danger)'}">${e.type==='income'?'+':'-'}${e.amount.toFixed(2)} €</span> ${esc(e.category)} ${e.note?'· '+esc(e.note):''} <span class="muted small">${e.date}</span></li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
+          </ul>
+        </div>
+        <div class="card">
+          <h3>💡 Finanz-Bewusstsein</h3>
+          <p class="muted small">Nicht Budgetieren ist das Ziel – sondern Bewusstsein. Wo geht dein Geld hin? Was bringt dir wirklich Wert?</p>
+        </div>
+      </section>
+    `);
+    document.getElementById('addFin')?.addEventListener('click', ()=>{
+      const type = document.getElementById('finType').value;
+      const amount = parseFloat(document.getElementById('finAmount').value);
+      const category = document.getElementById('finCategory').value.trim() || 'Sonstiges';
+      const note = document.getElementById('finNote').value.trim();
+      if(!amount || amount<=0){ toast('⚠️'); return; }
+      Store.update(s=>{
+        if(!s.finances) s.finances=[];
+        s.finances.push({date:today, type, amount, category, note});
+      });
+      AudioFX.success();
+      toast('💰 Eintrag gespeichert');
+      finances();
+    });
+  }
+
+  // ---------- Learning view ----------
+  function learning(){
+    const st = Store.get();
+    const today = todayKey();
+    const sessions = st.learning||[];
+    const totalMin = sessions.reduce((a,s)=>a+(s.minutes||0),0);
+    html(`
+      <section class="view learning">
+        <div class="hero">
+          <h1>📚 Lernen & Studium</h1>
+          <p class="muted">Spaced Repetition, Fokus, Fortschritt. Lernen ist eine Gewohnheit.</p>
+        </div>
+        <div class="card">
+          <h3>Neue Lern-Session</h3>
+          <div class="row">
+            <input id="learnTopic" type="text" placeholder="Thema" style="flex:1" />
+            <input id="learnMin" type="number" placeholder="Minuten" style="width:80px" />
+            <select id="learnType">
+              <option value="study">Studium</option>
+              <option value="reading">Lesen</option>
+              <option value="practice">Übung</option>
+              <option value="review">Wiederholung</option>
+            </select>
+            <button class="btn primary small" id="addLearn">+</button>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-val">${sessions.length}</div><div class="stat-label">Sessions</div></div>
+          <div class="stat-card"><div class="stat-val">${totalMin}</div><div class="stat-label">Lernminuten</div></div>
+          <div class="stat-card"><div class="stat-val">${[...new Set(sessions.map(s=>s.topic))].length}</div><div class="stat-label">Themen</div></div>
+        </div>
+        <div class="card">
+          <h3>Letzte Sessions</h3>
+          <ul class="wins-list">
+            ${sessions.slice(-15).reverse().map(s=>`<li><strong>${s.topic}</strong> · ${s.minutes} Min · ${s.type} <span class="muted small">${s.date}</span></li>`).join('') || '<li class="muted">Noch keine Sessions.</li>'}
+          </ul>
+        </div>
+        <div class="card">
+          <h3>💡 Lern-Prinzipien</h3>
+          <ul class="health-ex-list">
+            <li><strong>Spaced Repetition:</strong> Wiederhole in steigenden Abständen (1d, 3d, 7d, 14d, 30d).</li>
+            <li><strong>Active Recall:</strong> Nicht lesen – abfragen. Schließe das Buch und erkläre es.</li>
+            <li><strong>Feynman-Technik:</strong> Erkläre es einem Kind. Wenn du es nicht kannst, hast du es nicht verstanden.</li>
+            <li><strong>Interleaving:</strong> Themen mischen statt blocken. Besser für Langzeitgedächtnis.</li>
+            <li><strong>Sleep & Lernen:</strong> Schlaf konsolidiert Erinnerungen. Lerne vor dem Schlaf.</li>
+          </ul>
+        </div>
+      </section>
+    `);
+    document.getElementById('addLearn')?.addEventListener('click', ()=>{
+      const topic = document.getElementById('learnTopic').value.trim();
+      const minutes = +document.getElementById('learnMin').value;
+      const type = document.getElementById('learnType').value;
+      if(!topic || !minutes){ toast('⚠️'); return; }
+      Store.update(s=>{
+        if(!s.learning) s.learning=[];
+        s.learning.push({date:today, topic, minutes, type});
+        s.xp += Math.floor(minutes/5); recalcLevel(s);
+      });
+      AudioFX.success();
+      toast('📚 Session geloggt');
+      learning();
+    });
+  }
+
+  // ---------- Creativity view ----------
+  function creativity(){
+    const st = Store.get();
+    const today = todayKey();
+    const ideas = st.creativity||[];
+    html(`
+      <section class="view creativity">
+        <div class="hero">
+          <h1>🎨 Kreativität & Ideen</h1>
+          <p class="muted">Ideen festhalten, kreativ werden, ausdrücken. Kreativität ist eine Gewohnheit.</p>
+        </div>
+        <div class="card">
+          <h3>Neue Idee</h3>
+          <textarea id="ideaText" rows="2" placeholder="Was ist dir eingefallen?"></textarea>
+          <div class="row" style="margin-top:8px">
+            <select id="ideaType">
+              <option value="idea">Idee</option>
+              <option value="inspiration">Inspiration</option>
+              <option value="project">Projekt</option>
+              <option value="art">Kunst/Kreativ</option>
+            </select>
+            <button class="btn primary small" id="addIdea">Speichern</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Ideen-Pool (${ideas.length})</h3>
+          <ul class="wins-list">
+            ${ideas.slice(-20).reverse().map(i=>`<li><span class="tag">${esc(i.type)}</span> ${esc(i.text)} <span class="muted small">${i.date}</span></li>`).join('') || '<li class="muted">Noch keine Ideen. Fang an zu sammeln!</li>'}
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🎨 Kreativitäts-Übungen</h3>
+          <ul class="health-ex-list">
+            <li><strong>Morning Pages:</strong> 3 Seiten freies Schreiben jeden Morgen. Keine Zensur.</li>
+            <li><strong>Ideen-Walk:</strong> 20 Min. spazieren, dabei Ideen sammeln. Kein Handy.</li>
+            <li><strong>Constraint-Übung:</strong> Erstelle etwas mit einer Einschränkung (nur 3 Farben, 100 Wörter, etc.).</li>
+            <li><strong>Remix:</strong> Nimm eine bestehende Idee und verändere ein Element.</li>
+            <li><strong>Brainstorming (10 Min.):</strong> So viele Ideen wie möglich, keine Bewertung.</li>
+            <li><strong>Kreatives Lesen:</strong> Lies etwas außerhalb deines Fachgebiets.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>💡 Kreativitäts-Prinzipien</h3>
+          <ul class="health-ex-list">
+            <li><strong>Quantität > Qualität:</strong> Erst produzieren, dann selektieren. Viele Ideen = mehr gute Ideen.</li>
+            <li><strong>Routinen befreien:</strong> Kreativität braucht Struktur (feste Zeit, fester Ort).</li>
+            <li><strong>Langeweile ist der Nährboden:</strong> Nicht jede Lücke mit Input füllen.</li>
+            <li><strong>Kombinieren:</strong> Kreativität ist oft Rekombination bestehender Elemente.</li>
+            <li><strong>Scheitern erlaubt:</strong> Schlechte Ideen sind der Weg zu guten.</li>
+          </ul>
+        </div>
+      </section>
+    `);
+    document.getElementById('addIdea')?.addEventListener('click', ()=>{
+      const text = document.getElementById('ideaText').value.trim();
+      const type = document.getElementById('ideaType').value;
+      if(!text){ toast('⚠️'); return; }
+      Store.update(s=>{
+        if(!s.creativity) s.creativity=[];
+        s.creativity.push({date:today, text, type});
+        s.xp += 2; recalcLevel(s);
+      });
+      AudioFX.success();
+      toast('🎨 Idee gespeichert');
+      creativity();
+    });
+  }
+
   // ---------- Mood modal ----------
   function showMoodModal(){
     const overlay = document.createElement('div');
@@ -2338,7 +2672,7 @@
 
   window.showMoodModal = showMoodModal;
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships };
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity };
 
   // helpers
   function toast(msg){
