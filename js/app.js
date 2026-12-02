@@ -40,6 +40,7 @@
     });
     const healthBtn = document.getElementById('healthNavBtn');
     if(healthBtn){ healthBtn.style.display = (!locked && isHealthUnlocked()) ? '' : 'none'; }
+    if(typeof updateInstallUI === 'function') updateInstallUI();
     document.querySelectorAll('.dropdown-item[data-view]').forEach(b=> {
       b.classList.toggle('active', b.dataset.view===view);
     });
@@ -52,6 +53,49 @@
   window.App = { navigate };
   window.updateTopbar = () => updateTopbar();
 
+  // ---- Install as app (PWA) ----
+  let deferredPrompt = null;
+  function isIOS(){
+    const ua = navigator.userAgent;
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  }
+  function updateInstallUI(){
+    const btn = document.getElementById('installBtn');
+    if(!btn) return;
+    const st = Store.get();
+    const eligible = st.onboarded && !st.installDismissed && !st.appInstalled && (st.sessions||[]).length>=3;
+    btn.style.display = eligible ? 'block' : 'none';
+  }
+  window.updateInstallUI = updateInstallUI;
+  function handleInstall(){
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(choice=>{
+        if(choice.outcome==='accepted'){
+          deferredPrompt = null;
+          Store.update(s=>{ s.appInstalled = true; s.installDismissed = true; });
+        } else {
+          Store.update(s=>{ s.installDismissed = true; });
+        }
+        updateInstallUI();
+      });
+    } else {
+      showInstallInstructions();
+    }
+  }
+  function showInstallInstructions(){
+    const ios = isIOS();
+    const steps = ios
+      ? '<li>Tippe auf das <strong>Teilen-Symbol</strong> (□ mit Pfeil nach oben)</li><li>Wähle <strong>„Zum Home-Bildschirm"</strong></li><li>Bestätige – fertig 🎉</li>'
+      : '<li>Öffne das Menü deines Browsers (⋮)</li><li>Wähle <strong>„App installieren"</strong> oder <strong>„Zum Startbildschirm hinzufügen"</strong></li><li>Bestätige – fertig 🎉</li>';
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `<div class="modal"><h3>📱 FocusForge als App</h3><ol style="text-align:left;line-height:1.8;font-size:13px">${steps}</ol><p class="muted small">Danach startet die App mit einem Tap – offline und ohne Browser-Leisten.</p><button class="btn primary small" id="instOK" style="margin-top:12px">Verstanden</button></div>`;
+    document.body.appendChild(overlay);
+    document.getElementById('instOK')?.addEventListener('click', ()=>overlay.remove());
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.remove(); });
+  }
+
   function updateTopbar(){
     document.getElementById('streakNum').textContent = Store.get().streak.current;
     document.documentElement.setAttribute('data-theme', Store.get('theme')||'dark');
@@ -63,6 +107,7 @@
     document.documentElement.lang = Store.get('lang')||'de';
     applyI18n();
     updateTopbar();
+    updateInstallUI();
     // nav
     document.querySelectorAll('.nav-btn').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); navigate(b.dataset.view); }));
     // dropdown menu
@@ -78,10 +123,24 @@
           if(v){ AudioFX.click(); navigate(v); }
           else if(b.id==='ddLang'){ const cur=Store.get('lang'); Store.set('lang', cur==='de'?'en':'de'); applyI18n(); navigate(currentView); updateTopbar(); }
           else if(b.id==='ddTheme'){ const cur=Store.get('theme'); const next=cur==='dark'?'light':'dark'; Store.set('theme', next); document.documentElement.setAttribute('data-theme', next); }
+          else if(b.id==='installBtn'){ handleInstall(); }
           menu.style.display='none';
         });
       });
     }
+    // PWA install prompt
+    window.addEventListener('beforeinstallprompt', (e)=>{
+      e.preventDefault();
+      deferredPrompt = e;
+      updateInstallUI();
+    });
+    window.addEventListener('appinstalled', ()=>{
+      deferredPrompt = null;
+      Store.update(s=>{ s.appInstalled = true; s.installDismissed = true; });
+      updateInstallUI();
+      toast('📱 Installiert!');
+    });
+
     // service worker
     if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
     // ambient restore
