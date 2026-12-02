@@ -81,6 +81,13 @@
     const todayMin = todaySessions.reduce((a,s)=>a+(s.duration||0),0);
     const weekStart = new Date(); weekStart.setDate(weekStart.getDate()-weekStart.getDay());
     const weekWins = st.wins.filter(w=> new Date(w.date) >= weekStart).length;
+    // habit strength: days with a session in the last 14
+    const daySet = new Set();
+    const cutoff = Date.now() - 14*86400000;
+    st.sessions.forEach(s=>{ if(s.startedAt && new Date(s.startedAt).getTime()>=cutoff) daySet.add(s.startedAt.slice(0,10)); });
+    const habitStrength = Math.round((daySet.size/14)*100);
+    const weekKey = getWeekKey();
+    const shieldAvailable = (st.streak.freezeWeek===weekKey) ? (st.streak.freezesUsed<1) : true;
     const profile = st.user.profile;
     const recommended = window.METHODS.filter(m=>m.bestFor.includes(profile)).slice(0,3);
     html(`
@@ -127,8 +134,20 @@
           }
           if(st.streak.current===0 && st.sessions.length>0){
             return `<div class="card cue-card">
-              <strong>💙 Gestern verpasst – heute zählt doppelt</strong>
-              <p class="muted small">Kein Problem. Selbstmitgefühl > Schuld. Ein winziger Schritt reicht.</p>
+              <strong>💙 Schön, dass du wieder da bist</strong>
+              <p class="muted small">Eine Pause ist kein Scheitern. Ein winziger Schritt reicht – ich fang mit dir an.</p>
+            </div>`;
+          }
+          if(st.streak.lastShieldDate===today){
+            return `<div class="card cue-card" style="border-color:var(--accent)">
+              <strong>🛡️ Dein Schutz-Tag hat heute gegriffen</strong>
+              <p class="muted small">Dein Streak bleibt bei ${st.streak.current}. Kein Drama – morgen ist ein neuer Tag.</p>
+            </div>`;
+          }
+          if(shieldAvailable && st.sessions.length>0){
+            return `<div class="card" style="border-color:var(--accent)">
+              <strong>🛡️ 1 Schutz-Tag diese Woche</strong>
+              <p class="muted small">Wenn du einen Tag nicht kannst, greift er automatisch. Du musst nichts tun – er ist einfach für dich da.</p>
             </div>`;
           }
           return '';
@@ -217,7 +236,8 @@
         </div>
 
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-val" id="streakVal">${st.streak.current}</div><div class="stat-label" data-i18n="home.streak">Streak</div></div>
+          <div class="stat-card hero-stat"><div class="stat-val">${habitStrength}%</div><div class="stat-label">Gewohnheits-Stärke (14T)</div></div>
+          <div class="stat-card"><div class="stat-val" id="streakVal">${st.streak.current}</div><div class="stat-label">${t('home.streak')} ${shieldAvailable?'🛡️':''}</div></div>
           <div class="stat-card"><div class="stat-val">${todayMin}</div><div class="stat-label" data-i18n="home.focusTime">Fokuszeit heute</div></div>
           <div class="stat-card"><div class="stat-val">${weekWins}</div><div class="stat-label" data-i18n="home.wins">Wins diese Woche</div></div>
           <div class="stat-card"><div class="stat-val">${openTasks.length}</div><div class="stat-label">Offene Aufgaben</div></div>
@@ -699,6 +719,7 @@
       if(s.streak.freezeWeek !== weekKey){ s.streak.freezesUsed=0; s.streak.freezeWeek=weekKey; }
       if(s.streak.freezesUsed < 1){
         s.streak.freezesUsed += 1; s.streak.current += 1; // grace
+        s.streak.lastShieldDate = today;
       } else {
         s.streak.current = 1;
       }
