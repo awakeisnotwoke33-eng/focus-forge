@@ -2647,6 +2647,78 @@
     });
   }
 
+  // ---------- Daily personal message (the companion's voice) ----------
+  function buildDailyMessage(){
+    const st = Store.get();
+    const name = (st.user.name||'').trim();
+    const sessions = st.sessions||[];
+    const streak = st.streak.current||0;
+    let title, body;
+    if(sessions.length===0){
+      title = 'Heute reichen 5 Minuten.';
+      body = 'Mehr musst du nicht tun. Ich bin da, wenn du anfängst – und danach auch noch.';
+    } else if(streak===0){
+      title = 'Schön, dass du wieder da bist.';
+      body = 'Gestern war Pause. Kein Drama. Ein winziger Schritt zählt – ich fang mit dir an.';
+    } else if(streak>=3){
+      title = `${streak} Tage. Du kommst wieder.`;
+      body = 'Nicht perfekt – aber erschienen. Genau das ist der ganze Trick.';
+    } else {
+      title = 'Du bist wieder da.';
+      body = 'Gestern hast du angefangen. Heute reichen 5 Minuten. Wirklich.';
+    }
+    // topic layer – makes it personal, not generic
+    const topicLines = {
+      'Grenzen setzen':'Heute darf „Nein" ein vollständiger Satz sein.',
+      'Angst & Sorgen':'Du darfst Sorgen haben – und trotzdem anfangen.',
+      'Perfektionismus':'Heute gilt: fertig ist besser als perfekt.',
+      'Selbstwert & Selbstvertrauen':'Du musst nichts verdienen, um heute hier zu sein.',
+      'Stress & Burnout':'Du darfst heute langsamer machen. Langsam ist auch ein Tempo.',
+      'Selbstkritik / Innerer Kritiker':'Sprich heute mit dir wie mit einem guten Freund.',
+      'Beziehungen & Einsamkeit':'Eine kleine Nachricht an jemanden reicht.',
+      'Sinn & Lebenszweck':'Du musst den Sinn nicht heute wissen. Nur den nächsten Schritt.',
+      'Emotionale Regulation':'Gefühle sind Gäste. Du musst sie nicht rauswerfen.',
+      'Selbstmitgefühl':'Sei heute nicht strenger mit dir als mit anderen.',
+      'Prokrastination (Mindset)':'Der erste Schritt ist der ganze Schritt. Den Rest macht der Tag.',
+      'Wachstum & Entwicklung':'Du musst nicht springen. Ein Millimeter zählt auch.'
+    };
+    const topics = st.user.mindsetTopics||[];
+    const tline = topics.map(x=>topicLines[x]).find(Boolean);
+    if(tline) body += ' ' + tline;
+    return { title, body, name };
+  }
+  function showDailyMessage(force){
+    const st = Store.get();
+    const today = todayKey();
+    if(!force && st.lastDailyMessage===today) return;
+    if(!st.onboarded) return;
+    const msg = buildDailyMessage();
+    Store.update(s=>{ s.lastDailyMessage = today; });
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay daily-overlay';
+    overlay.innerHTML = `
+      <div class="daily-card">
+        <div class="dm-eyebrow">DEINE NACHRICHT FÜR HEUTE · ${esc(msg.name||'DU')}</div>
+        <div class="dm-icon">⚡</div>
+        <h2>${esc(msg.title)}</h2>
+        <p>${esc(msg.body)}</p>
+        <button class="btn primary big" id="dmStart">5 Min. starten</button>
+        <button class="dm-later" id="dmLater">Später</button>
+        <div class="dm-sign">— dein Begleiter</div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = ()=> overlay.remove();
+    document.getElementById('dmStart')?.addEventListener('click', ()=>{
+      close();
+      Store.set('_pendingFocus', { method:'fivemin', taskId:null, duration:5 });
+      App.navigate('focus');
+      AudioFX.click();
+    });
+    document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click(); });
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+  }
+  window.showDailyMessage = showDailyMessage;
+
   // ---------- Mood modal ----------
   function showMoodModal(){
     const overlay = document.createElement('div');

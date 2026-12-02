@@ -112,6 +112,8 @@
     // initial
     const st = Store.get();
     navigate(st.onboarded ? 'home' : 'onboarding');
+    // daily companion message (once per day, after 00:00)
+    if(typeof window.showDailyMessage === 'function') window.showDailyMessage();
     // daily reminder check
     if(st.settings.notifications) scheduleReminder();
   }

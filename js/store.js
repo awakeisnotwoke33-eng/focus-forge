@@ -5,6 +5,7 @@
     lang: 'de', theme: 'dark', onboarded: false,
     firstUseDate: null,
     lastExportDate: null,
+    lastDailyMessage: null,
     user: { name: '', emoji: '🦊', profile: 'overwhelmed', goal: '', phone: '', cueTime: '', waOptin: false, healthGoal: '', mindsetTopics: [], gatewayProgress: {} },
     tasks: [], sessions: [], wins: [], distractions: [], gratitude: [], journal: [], shadow: [], alchemy: [], diaryAnswers: {}, selfTests: {}, shadowChat: [], sleepLog: [], hydration: [], movementLog: [], relationships: [], habits: [], finances: [], learning: [], creativity: [],
     streak: { current: 0, longest: 0, lastDate: null, freezesUsed: 0, freezeWeek: null },
