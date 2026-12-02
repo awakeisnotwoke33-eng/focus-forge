@@ -89,7 +89,9 @@ window.I18N = {
 };
 window.t = (key) => {
   const lang = (window.Store && window.Store.get('lang')) || 'de';
-  return (window.I18N[lang] && window.I18N[lang][key]) || (window.I18N.de[key]) || key;
+  const dict = window.I18N[lang] || {};
+  const extra = (window.I18N_STRINGS && window.I18N_STRINGS[lang]) || {};
+  return dict[key] || extra[key] || (window.I18N.de[key]) || ((window.I18N_STRINGS && window.I18N_STRINGS.de) || {})[key] || key;
 };
 window.applyI18n = () => {
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -98,5 +100,27 @@ window.applyI18n = () => {
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
     el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
   });
-  document.documentElement.lang = (window.Store && window.Store.get('lang')) || 'de';
+  // Prep: translate hardcoded strings via I18N_STRINGS (non-DE only)
+  const lang = (window.Store && window.Store.get('lang')) || 'de';
+  const map = (window.I18N_STRINGS && window.I18N_STRINGS[lang]) || {};
+  if(lang !== 'de' && Object.keys(map).length){
+    const keys = Object.keys(map).sort((a,b)=>b.length-a.length);
+    document.querySelectorAll('#main *, .topbar *, .cookie-banner *').forEach(el=>{
+      // attributes
+      ['placeholder','title'].forEach(attr=>{
+        const v = el.getAttribute && el.getAttribute(attr);
+        if(v){ let out=v; keys.forEach(k=>{ if(out.includes(k)) out=out.split(k).join(map[k]); }); if(out!==v) el.setAttribute(attr,out); }
+      });
+      // text nodes (skip elements that already used data-i18n)
+      if(el.hasAttribute && (el.hasAttribute('data-i18n') || el.hasAttribute('data-i18n-placeholder'))) return;
+      Array.from(el.childNodes).forEach(node=>{
+        if(node.nodeType===3 && node.textContent.trim()){
+          let out = node.textContent;
+          keys.forEach(k=>{ if(out.includes(k)) out = out.split(k).join(map[k]); });
+          if(out !== node.textContent) node.textContent = out;
+        }
+      });
+    });
+  }
+  document.documentElement.lang = lang;
 };
