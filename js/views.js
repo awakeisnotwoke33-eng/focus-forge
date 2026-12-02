@@ -498,10 +498,15 @@
               <select id="focusMethod">
                 ${window.METHODS.map(m=>`<option value="${m.id}" ${m.id===focusMethod?'selected':''}>${m.icon} ${esc(methodName(m))}</option>`).join('')}
               </select>
+              <p class="field-hint" id="methodHint">${esc(methodDesc(window.methodById(focusMethod)))}</p>
             </div>
             <div class="field">
               <label data-i18n="focus.duration">Dauer (Min)</label>
               <input id="focusDur" type="number" min="1" max="120" value="${Math.round(focusTotal/60)}" />
+              <div class="dur-presets">
+                ${[2,5,10,15,25,45].map(v=>`<button class="dur-preset ${Math.round(focusTotal/60)===v?'selected':''}" data-dur="${v}">${v}′</button>`).join('')}
+              </div>
+              <p class="field-hint">${t('hint.duration')}</p>
             </div>
             <div class="field">
               <label data-i18n="focus.task">Aufgabe (optional)</label>
@@ -509,16 +514,19 @@
                 <option value="">—</option>
                 ${tasks.map(t=>`<option value="${t.id}" ${t.id===focusTaskId?'selected':''}>${esc(t.title)}</option>`).join('')}
               </select>
+              <p class="field-hint">${t('hint.task')}</p>
             </div>
             <div class="field">
               <label data-i18n="focus.intent">Implementierungs-Intention (Wenn … dann …)</label>
               <input id="focusIntent" type="text" data-i18n-placeholder="focus.intent.ph" placeholder="Wenn ich mich an den Schreibtisch setze, dann öffne ich zuerst …" />
+              <p class="field-hint">${t('hint.intent')}</p>
             </div>
             <div class="field">
               <label data-i18n="focus.mood.before">Stimmung vorher</label>
               <div class="emoji-scale" id="moodBefore">
                 ${['😫','😕','😐','🙂','😄'].map((e,i)=>`<button class="scale-btn" data-val="${i+1}">${e}</button>`).join('')}
               </div>
+              <p class="field-hint">${t('hint.mood')}</p>
             </div>
           </div>
 
@@ -551,6 +559,7 @@
 
           <div class="card parking-card">
             <h3 data-i18n="focus.parking">Ablenkungs-Parkplatz</h3>
+            <p class="field-hint" style="margin-bottom:10px">${t('hint.parking')}</p>
             <div class="parking-input">
               <input id="parkInput" type="text" data-i18n-placeholder="focus.parking.ph" placeholder="Gedanke notieren…" />
               <button id="parkBtn" class="btn small">Parken</button>
@@ -571,12 +580,26 @@
       const m = window.methodById(focusMethod);
       document.getElementById('focusDur').value = m.dur;
       document.getElementById('methodBanner').innerHTML = m.icon+' '+esc(methodName(m));
+      const hint = document.getElementById('methodHint');
+      if(hint) hint.textContent = methodDesc(m);
       focusTotal = m.dur*60; focusRemaining = focusTotal; updateTimerUI();
+      document.querySelectorAll('.dur-preset').forEach(x=> x.classList.toggle('selected', +x.dataset.dur===m.dur));
     };
     document.getElementById('focusDur').onchange = (e)=>{
       const v = Math.max(1, Math.min(120, +e.target.value||5));
       e.target.value = v; focusTotal = v*60; if(!focusRunning){ focusRemaining = focusTotal; updateTimerUI(); }
+      document.querySelectorAll('.dur-preset').forEach(b=> b.classList.toggle('selected', +b.dataset.dur===v));
     };
+    document.querySelectorAll('.dur-preset').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const v = +b.dataset.dur;
+        document.getElementById('focusDur').value = v;
+        focusTotal = v*60;
+        if(!focusRunning){ focusRemaining = focusTotal; updateTimerUI(); }
+        document.querySelectorAll('.dur-preset').forEach(x=> x.classList.toggle('selected', x===b));
+        AudioFX.click();
+      });
+    });
 
     document.getElementById('startBtn').onclick = ()=> startFocusSession();
     document.getElementById('pauseBtn').onclick = ()=> pauseFocusSession();
