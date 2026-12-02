@@ -50,6 +50,7 @@
     // (focus timer cleanup handled in views.js)
   }
   window.App = { navigate };
+  window.updateTopbar = () => updateTopbar();
 
   function updateTopbar(){
     document.getElementById('streakNum').textContent = Store.get().streak.current;

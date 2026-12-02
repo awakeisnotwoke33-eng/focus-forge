@@ -2341,7 +2341,7 @@
   function habits(){
     const st = Store.get();
     const today = todayKey();
-    const habits = st.habits||[];
+    const habitList = st.habits||[];
     html(`
       <section class="view habits">
         <div class="hero">
@@ -2362,9 +2362,9 @@
         </div>
         <div class="card">
           <h3>Heute (${today})</h3>
-          ${habits.length===0 ? '<p class="muted small">Noch keine Gewohnheiten. Füge oben eine hinzu.</p>' : `
+          ${habitList.length===0 ? '<p class="muted small">Noch keine Gewohnheiten. Füge oben eine hinzu.</p>' : `
           <ul class="habit-list">
-            ${habits.map((h,hi)=>{
+            ${habitList.map((h,hi)=>{
               const todayDone = (h.log||[]).includes(today);
               const streak = calcHabitStreak(h);
               return `<li class="habit-item ${todayDone?'done':''}">
@@ -2388,8 +2388,8 @@
                 const d = new Date(); d.setDate(d.getDate()-i);
                 const key = d.toISOString().slice(0,10);
                 const dayName = d.toLocaleDateString('de-DE',{weekday:'short'});
-                const doneCount = habits.filter(h=>(h.log||[]).includes(key)).length;
-                const total = habits.length;
+                const doneCount = habitList.filter(h=>(h.log||[]).includes(key)).length;
+                const total = habitList.length;
                 days.push({key, dayName, doneCount, total});
               }
               return days.map(d=>`
