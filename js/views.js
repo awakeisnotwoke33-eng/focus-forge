@@ -616,6 +616,7 @@
       AudioFX.click();
     };
     updateTimerUI();
+    if(typeof showSessionGuide === 'function') showSessionGuide();
   }
 
   function fmtTime(sec){
@@ -2670,6 +2671,66 @@
     });
   }
 
+  // ---------- Guided first sessions + quick guide ----------
+  function guideOverlay(inner){
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `<div class="guide-card">${inner}</div>`;
+    document.body.appendChild(overlay);
+    const close = ()=> overlay.remove();
+    overlay.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', close));
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+    return overlay;
+  }
+  function showSessionGuide(){
+    const st = Store.get();
+    if(!st.onboarded) return;
+    if(st.fromDaily){ Store.set('fromDaily', false); return; } // no stacked overlays
+    const n = (st.sessions||[]).length;
+    if(n===0 && !st.guideShown1){
+      Store.set('guideShown1', true);
+      guideOverlay(`
+        <div class="dm-eyebrow">DEINE ERSTE SESSION · AN DIE HAND GENOMMEN</div>
+        <div class="dm-icon">⚡</div>
+        <h2>Drei Schritte. Mehr nicht.</h2>
+        <ol class="guide-steps">
+          <li><strong>Methode ist gewählt:</strong> 5-Minuten-Regel. Perfekt für heute.</li>
+          <li><strong>Dauer:</strong> 5 Minuten reichen. Danach darfst du aufhören.</li>
+          <li><strong>Jetzt:</strong> Start drücken. Der Rest macht sich selbst.</li>
+        </ol>
+        <button class="btn primary big" data-close style="margin-top:16px">Verstanden, los geht's</button>
+        <div class="dm-sign">— dein Begleiter</div>
+      `);
+    } else if(n===1 && !st.guideShown2){
+      Store.set('guideShown2', true);
+      guideOverlay(`
+        <div class="dm-eyebrow">DEINE ZWEITE SESSION</div>
+        <div class="dm-icon">🌱</div>
+        <h2>Du warst schon da. Beim zweiten Mal wird's leichter.</h2>
+        <p class="muted small" style="font-size:14px;line-height:1.6">Heute darfst du einen Gedanken einfach auf den Parkplatz stellen, statt ihm nachzujagen. Das ist der ganze Trick.</p>
+        <button class="btn primary" data-close style="margin-top:16px">Los</button>
+        <div class="dm-sign">— dein Begleiter</div>
+      `);
+    }
+  }
+  window.showSessionGuide = showSessionGuide;
+  function showFullGuide(){
+    guideOverlay(`
+      <div class="dm-eyebrow">KURZANLEITUNG</div>
+      <div class="dm-icon">📖</div>
+      <h2>Drei Tiefen – du wählst, was heute passt.</h2>
+      <div class="guide-levels">
+        <div class="guide-level"><strong>1 · Nur anfangen</strong><span>Home → 5 Min. → fertig. Kein Tracker, kein Journal. Für Tage, an denen alles zu viel ist.</span></div>
+        <div class="guide-level"><strong>2 · Die Journey</strong><span>Morgens 3 Dankbarkeiten → Fokus → abends Tagebuch. Nach 3 Sessions zeigt der Pattern Report, was wirklich wirkt.</span></div>
+        <div class="guide-level"><strong>3 · Die Tiefe</strong><span>Schattenarbeit, Wahre Alchemie, Gateway und Selbsttests. Für Wochen, in denen du mehr willst.</span></div>
+      </div>
+      <p class="muted small" style="margin-top:12px">Stufe 1 ist immer richtig. Du kannst nie „falsch" unterwegs sein.</p>
+      <button class="btn primary" data-close style="margin-top:14px">Verstanden</button>
+      <div class="dm-sign">— dein Begleiter</div>
+    `);
+  }
+  window.showFullGuide = showFullGuide;
+
   // ---------- Daily personal message (the companion's voice) ----------
   function buildDailyMessage(){
     const st = Store.get();
@@ -2734,6 +2795,7 @@
     document.getElementById('dmStart')?.addEventListener('click', ()=>{
       close();
       Store.set('_pendingFocus', { method:'fivemin', taskId:null, duration:5 });
+      Store.set('fromDaily', true);
       App.navigate('focus');
       AudioFX.click();
     });

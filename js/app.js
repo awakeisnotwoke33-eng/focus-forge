@@ -124,6 +124,7 @@
           else if(b.id==='ddLang'){ const cur=Store.get('lang'); Store.set('lang', cur==='de'?'en':'de'); applyI18n(); navigate(currentView); updateTopbar(); }
           else if(b.id==='ddTheme'){ const cur=Store.get('theme'); const next=cur==='dark'?'light':'dark'; Store.set('theme', next); document.documentElement.setAttribute('data-theme', next); }
           else if(b.id==='installBtn'){ handleInstall(); }
+          else if(b.id==='guideBtn'){ if(typeof window.showFullGuide==='function') window.showFullGuide(); }
           menu.style.display='none';
         });
       });
