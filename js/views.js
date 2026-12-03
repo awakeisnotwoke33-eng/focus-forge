@@ -2449,7 +2449,7 @@
               const todayDone = (h.log||[]).includes(today);
               const streak = calcHabitStreak(h);
               return `<li class="habit-item ${todayDone?'done':''}">
-                <button class="habit-check ${todayDone?'checked':''}" data-habit="${hi}">${todayDone?'✅':'⬜'}</button>
+                <button class="habit-check ${todayDone?'checked':''}" data-habit="${hi}">${todayDone?'✓':''}</button>
                 <div class="habit-info">
                   <div class="habit-name">${esc(h.name)}</div>
                   <div class="muted small">${h.freq==='daily'?'Täglich':h.freq==='weekdays'?'Werktags':'Wöchentlich'} · Streak: ${streak} Tage · ${ (h.log||[]).length } Gesamt</div>
@@ -2477,6 +2477,7 @@
                 <div class="habit-day ${d.doneCount===d.total && d.total>0?'full':''}">
                   <div class="hd-name">${d.dayName}</div>
                   <div class="hd-count">${d.doneCount}/${d.total}</div>
+                  <div class="hd-bar"><div class="hd-fill" style="width:${d.total?Math.round(d.doneCount/d.total*100):0}%"></div></div>
                 </div>
               `).join('');
             })()}
