@@ -993,6 +993,7 @@
       document.documentElement.setAttribute('data-theme', theme);
       Store.update(s=>{
         s.settings.sound = document.getElementById('setSound').checked;
+        if(s.settings.sound) s.settings.soundOptIn = true;
         s.settings.ambient = document.getElementById('setAmbient').value;
         s.settings.notifications = document.getElementById('setNotif').checked;
         s.settings.pomodoroWork = +document.getElementById('setPomoW').value||25;
