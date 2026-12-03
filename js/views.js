@@ -1092,6 +1092,38 @@
           <p class="muted small" style="margin-top:8px">Basierend auf deiner Auswahl schlagen wir dir passende Methoden und Selbsttests vor.</p>
         </div>
 
+        ${(() => {
+          const topics = st.user.mindsetTopics||[];
+          if(!topics.length) return '';
+          const BRIDGES = {
+            'Selbstwert & Selbstvertrauen': { why:'Geringer Selbstwert lässt dich Erfolge nicht sehen – und neue Schritte zu groß wirken.', how:'Dankbarkeit + kleine Wins machen Fortschritt sichtbar. Dein Gehirn lernt: „Ich wirke."', tools:[['Dankbarkeits-Journal','mindset'],['Wins-Journal','method'],['Tagebuch','diary'],['Selbstwert-Test','selftests']] },
+            'Angst & Sorgen': { why:'Sorgen kreisen, weil sie keinen Ort haben. Unausgesprochene Angst wirkt größer als sie ist.', how:'Raus aus dem Kopf, rein ins Papier – dann wird aus Sorge ein konkreter nächster Schritt.', tools:[['Ablenkungs-Parkplatz','focus'],['Tagebuch','diary'],['Angst-Test','selftests'],['Atem-Anker','method']] },
+            'Perfektionismus': { why:'Perfektionismus ist oft maskierte Angst vor Ablehnung. Er lässt dich nicht anfangen.', how:'„Fertig > perfekt" + Selbstmitgefühl senken die Einstiegshürde.', tools:[['Done > Perfect','method'],['Permission Slip','method'],['Schattenarbeit','shadow'],['Perfektionismus-Test','selftests']] },
+            'Prokrastination (Mindset)': { why:'Der Engpass ist nicht Zeit, sondern der erste Schritt – und das Gefühl dahinter.', how:'5-Minuten-Regel + Implementation Intention + Energy Audit:', tools:[['5-Minuten-Regel','focus'],['Implementierungs-Intention','method'],['Energie-Audit','method'],['Fokus-Session','focus']] },
+            'Beziehungen & Einsamkeit': { why:'Verbindung ist kein Zufall, sondern eine Gewohnheit – sie braucht kleine, regelmäßige Signale.', how:'Beziehungs-Journal + soziale Batterie machen connection sichtbar und machbar.', tools:[['Beziehungen','relationships'],['Dankbarkeits-Journal','mindset'],['Bindungsstil-Test','selftests']] },
+            'Sinn & Lebenszweck': { why:'Sinn entsteht nicht beim Nachdenken, sondern beim Handeln, das zu dir passt.', how:'Werte-Klarheit + Five Questions + Dankbarkeit zeigen, was wirklich trägt.', tools:[['Warum & Werte','method'],['Dankbarkeits-Journal','mindset'],['Five Questions (Gateway)','gateway'],['Tagebuch','diary']] },
+            'Stress & Burnout': { why:'Stress wird oft erst bemerkt, wenn der Körper schon "Nein" sagt.', how:'Frühwarnsystem: Mood-Scale, Schlaf-Tracker und Stress-Test machen Muster sichtbar.', tools:[['Schlaf-Tracker','health'],['Stress-Test','selftests'],['Tagebuch','diary'],['Atem-Anker','method']] },
+            'Selbstkritik / Innerer Kritiker': { why:'Der innere Kritiker gilt oft als Motivator – er ist meistens ein alter Schutzmechanismus.', how:'Schattenarbeit + Selbstmitgefühl verwandeln die Stimme von „Du musst" zu „Du darfst".', tools:[['Schatten-Dialog','shadow'],['Permission Slip','method'],['Selbstwert-Test','selftests'],['Dankbarkeits-Journal','mindset']] },
+            'Grenzen setzen': { why:'Ohne Grenzen wird Energie zum Geschenk an andere – und du bleibst als letzter übrig.', how:'Kleine Neins + NVC-Übungen + Beziehungs-Journal trainieren die Grenze.', tools:[['Schattenarbeit','shadow'],['Kommunikations-Übungen','relationships'],['Beziehungen','relationships'],['Resilienz-Test','selftests']] },
+            'Selbstmitgefühl': { why:'Selbstmitgefühl ist kein „Weich sein" – es ist die Grundlage für echte Veränderung.', how:'Schuld-Spirale durchbrechen: Verpassen zulassen, Schutz-Tag, sanfter Comeback.', tools:[['Schattenarbeit','shadow'],['Schutz-Tag (Home)','home'],['Schlaf-Tracker','health'],['Selbstwert-Test','selftests']] },
+            'Emotionale Regulation': { why:'Gefühle sind Gäste. Wer sie bekämpft, verstärkt sie – wer sie benennt, beruhigt sie.', how:'Mood-Scale + Mood-after-Session + Atem-Anker bauen einen Kanal statt eines Staus.', tools:[['Mood-Scale (Home)','home'],['Fokus-Session','focus'],['Atem-Anker','method'],['Achtsamkeits-Test','selftests']] },
+            'Wachstum & Entwicklung': { why:'Wachstum fühlt sich oft zu langsam an, weil wir den Fortschritt nicht sehen.', how:'Pattern Report + Gewohnheits-Stärke + Habits machen den Millimeter sichtbar.', tools:[['Pattern Report','insights'],['Gewohnheits-Stärke','home'],['Habit Tracker','habits'],['Tagebuch','diary']] }
+          };
+          return `<div class="card bridge-card">
+            <h3>🌉 Deine Logikbrücken (aus deiner Auswahl)</h3>
+            <p class="muted small">Für jedes gewählte Thema: warum es hängt, was hilft – und wo du direkt ansetzen kannst.</p>
+            ${topics.map(tp=>{
+              const b = BRIDGES[tp]; if(!b) return '';
+              return `<div class="bridge-item">
+                <div class="bridge-topic">${esc(tp)}</div>
+                <div class="bridge-row"><span class="bridge-tag">WARUM</span><span>${esc(b.why)}</span></div>
+                <div class="bridge-row"><span class="bridge-tag">WIE</span><span>${esc(b.how)}</span></div>
+                <div class="bridge-tools">${b.tools.map(([name,view])=>`<button class="bridge-tool" data-view="${view}">${esc(name)} →</button>`).join('')}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+        })()}
+
         <div class="card" style="background:linear-gradient(135deg,#2a1a3e,var(--card));border-color:#a78bfa">
           <h3>📋 Selbsttests (Selbsterkenntnis)</h3>
           <p class="muted small">Coaching-orientierte Selbsttests – keine medizinische Beratung. Sie helfen dir, dich selbst besser zu verstehen.</p>
@@ -1130,6 +1162,10 @@
       Store.update(s=>{ s.user.mindsetTopics = selected; });
       AudioFX.success();
       toast('🌱 Themen gespeichert');
+      mindset(); // re-render -> bridges expand immediately
+    });
+    document.querySelectorAll('.bridge-tool').forEach(b=>{
+      b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.view); });
     });
   }
 

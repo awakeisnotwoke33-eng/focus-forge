@@ -193,6 +193,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .guide-level{background:var(--bg2);border-radius:var(--radius-sm);padding:12px;display:flex;flex-direction:column;gap:4px}
 .guide-level strong{font-size:13px;color:var(--accent)}
 .guide-level span{font-size:12px;color:var(--muted);line-height:1.5}
+.bridge-card{border-color:var(--accent)}
+.bridge-item{margin-top:12px;padding:12px;background:var(--bg2);border-radius:var(--radius-sm)}
+.bridge-topic{font-weight:700;font-size:14px;color:var(--accent);margin-bottom:8px}
+.bridge-row{display:flex;gap:8px;font-size:12px;line-height:1.5;margin-bottom:6px}
+.bridge-tag{font-size:9px;font-weight:700;color:var(--muted);background:var(--card2);border-radius:4px;padding:2px 6px;flex-shrink:0;height:fit-content;margin-top:2px}
+.bridge-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bridge-tool{background:var(--card2);border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:5px 10px;cursor:pointer;font-size:11px;font-family:var(--font)}
+.bridge-tool:hover{background:var(--accent);color:#0b0d1a}
 .alchemy-stages{display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .stage{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);padding:12px;border-radius:var(--radius-sm)}
 .stage-icon{font-size:24px;flex-shrink:0}
