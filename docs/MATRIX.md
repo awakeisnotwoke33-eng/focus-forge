@@ -2,11 +2,12 @@
 
 Stand: 2026-12-03. Alles Wesentliche in einem Atemzug.
 
-## Das Motto (beim Teilen sichtbar, in der App leise)
-**Was du anschaust, wächst.**
-**Je länger du es tust, desto mehr liegt der Fokus auf dir – und desto mehr verbessern sich die Bereiche drumherum.**
+## Unser Fokus beim Bauen (innerer Kompass, kein Marketing-Satz)
+**Wir bauen ein Geschenk zum Fokus auf sich selbst – und auf die Bereiche, die wirklich zählen.**
 
-Prokrastination war der Samen, nicht das Ziel. Das hier ist die eigentliche Botschaft. Kompound-Effekt von Aufmerksamkeit: Wiederholung → Identität → Spillover. Kein Versprechen an den User, sondern eine Beschreibung dessen, was passiert.
+Was du anschaust, wächst. Je länger du es tust, desto mehr liegt der Fokus auf dir – und desto mehr verbessern sich die Bereiche drumherum.
+
+Prokrastination war der Samen, nicht das Ziel. Das hier ist unser Mindset beim Entwickeln: Jede Entscheidung wird danach geprüft, ob sie den Fokus **auf den Menschen selbst** legt statt auf eine Aufgabe, eine Zahl oder ein Feature. Kompound-Effekt von Aufmerksamkeit: Wiederholung → Identität → Spillover. Kein Versprechen an den User – sondern die Linse, durch die wir bauen.
 
 ## Der Satz
 **Wir fassen das Werk nicht an. Wir bauen die Hülle drumherum.**
