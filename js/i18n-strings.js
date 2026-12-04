@@ -109,6 +109,7 @@ window.I18N_STRINGS = {
     'Mehr als ein Tagebuch':'More than a journal',
     'Frei erkunden':'Explore freely','Eigene Ziele':'Your own goals',
     'Deine Vision':'Your vision',
+    'Priorisieren':'Prioritize','Priorisiert':'Prioritized','Obsolet':'Obsolete','Aktivieren':'Reactivate','Als obsolet markiert':'Marked obsolete','Wieder aktiv':'Active again','obsolet':'obsolete',
     'Keine offenen Ziele zum Prüfen':'No open goals to review','Welches Ziel meinst du?':'Which goal do you mean?','Ziel:':'Goal:',
     'Schließen speichert nichts – die Spur bleibt bestehen.':'Closing saves nothing – the trace stays.',
     'Kein Bild parat? Bau dir ein physisches Visionboard, fotografier es und lad es hoch – dann ist es wirklich deins.':'No image handy? Build a physical vision board, photograph it and upload it – then it is truly yours.',

@@ -227,6 +227,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .goal-card{border-left:3px solid var(--accent)}
 .goal-changed{border-left-color:var(--accent2)}
 .goal-drift{border-left-color:var(--muted)}
+.goal-obsolete{opacity:.55;border-left-color:var(--muted)}
+.btn.prioritized{background:var(--accent2);color:#0b0d1a;border-color:var(--accent2);font-weight:700}
 .goal-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}
 .goal-icon{font-size:28px;flex-shrink:0}
 .goal-card h3{font-size:16px;margin-bottom:4px}

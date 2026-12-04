@@ -2773,7 +2773,7 @@
     const list = st.goals||[];
     const catIcon = c => ({alltag:'🌅', gesundheit:'💚', beziehungen:'🤝', arbeit:'💼', kreativitaet:'🎨', sinn:'🌱'}[c]||'🎯');
     const catLabel = c => ({alltag:'Alltag', gesundheit:'Gesundheit', beziehungen:'Beziehungen', arbeit:'Arbeit', kreativitaet:'Kreativität', sinn:'Sinn & Entwicklung'}[c]||c);
-    const statusLabel = s => ({active:'aktiv', drift:'ins Stocken', changed:'geändert', done:'erreicht'}[s]||s||'aktiv');
+    const statusLabel = s => ({active:'aktiv', drift:'ins Stocken', changed:'geändert', done:'erreicht', obsolete:'obsolet'}[s]||s||'aktiv');
     html(`
       <section class="view goals">
         <div class="hero">
@@ -2837,6 +2837,8 @@
               <button class="btn small" data-check="${gi}" data-val="ontrack">✓ On track</button>
               <button class="btn ghost small" data-check="${gi}" data-val="drift">~ Ins Stocken</button>
               <button class="btn ghost small" data-check="${gi}" data-val="changed">↻ Ziel geändert</button>
+              <button class="btn ghost small ${g.priority?'prioritized':''}" data-priority="${gi}" title="Priorisieren">${g.priority?'★ Priorisiert':'☆ Priorisieren'}</button>
+              <button class="btn ghost small" data-obsolete="${gi}" title="Als obsolet markieren">${g.status==='obsolete'?'↺ Aktivieren':'⊘ Obsolet'}</button>
               <button class="icon-btn" data-delgoal="${gi}" title="Löschen">🗑️</button>
             </div>
             ${(g.history||[]).length?`<details class="goal-history"><summary>${g.history.length} frühere Fassungen</summary>${g.history.map(h=>`<div class="muted small">${esc(h.title)} · ${esc(h.vision||'')} <span>${h.date}</span></div>`).join('')}</details>`:''}
@@ -2937,6 +2939,24 @@
         goals();
       });
     });
+    document.querySelectorAll('[data-priority]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        Store.update(s=>{ const g=s.goals[+b.dataset.priority]; if(g) g.priority=!g.priority; });
+        AudioFX.click();
+        goals();
+      });
+    });
+    document.querySelectorAll('[data-obsolete]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        Store.update(s=>{
+          const g=s.goals[+b.dataset.obsolete]; if(!g) return;
+          g.status = g.status==='obsolete' ? 'active' : 'obsolete';
+        });
+        toast(g_status());
+        goals();
+      });
+      function g_status(){ return Store.get().goals[+b.dataset.obsolete]?.status==='obsolete' ? '⊘ Als obsolet markiert' : '↺ Wieder aktiv'; }
+    });
   }
 
   // ---------- Guided first sessions + quick guide ----------
@@ -3030,9 +3050,10 @@
     const st = Store.get();
     const allTargets = (st.goals||[]).map((g,i)=>({g,i})).filter(x=> x.g.status==='drift' || x.g.status==='changed');
     if(!allTargets.length){ toast('Keine offenen Ziele zum Prüfen'); return; }
-    // Changed goals first (stronger signal), then most recent – max 3 to avoid a chip wall
-    allTargets.sort((a,b)=> (a.g.status==='changed'?0:1)-(b.g.status==='changed'?0:1) || String(b.g.created||'').localeCompare(String(a.g.created||'')));
+    // Priorisierte zuerst, dann geänderte, dann neueste – max 3, der Rest bleibt sichtbar
+    allTargets.sort((a,b)=> (b.g.priority?1:0)-(a.g.priority?1:0) || (a.g.status==='changed'?0:1)-(b.g.status==='changed'?0:1) || String(b.g.created||'').localeCompare(String(a.g.created||'')));
     const targets = allTargets.slice(0,3);
+    const hiddenCount = Math.max(0, allTargets.length - targets.length);
     const rot = (st.reflectionCount||0) + new Date().getDate();
     const q = questions[rot % questions.length];
     let selected = targets[0].i;
@@ -3051,7 +3072,7 @@
           <button class="btn primary" id="onTrackConfirm">✓ Ja, auf Kurs</button>
           <button class="btn ghost" id="onTrackReview">Doch prüfen →</button>
         </div>
-        <p class="ontrack-note">Schließen speichert nichts – die Spur bleibt bestehen.</p>
+        ${hiddenCount ? `<p class="ontrack-note">${targets.length} von ${allTargets.length} Zielen. Den Rest kannst du priorisieren oder als obsolet markieren. <button class="link-btn" id="onTrackManage">Ziele öffnen →</button></p>` : `<p class="ontrack-note">Schließen speichert nichts – die Spur bleibt bestehen.</p>`}
         <div class="dm-sign">— dein Begleiter</div>
       </div>`;
     document.body.appendChild(overlay);
@@ -3081,6 +3102,7 @@
       toast('✓ Auf Kurs bestätigt');
       home();
     });
+    document.getElementById('onTrackManage')?.addEventListener('click', ()=>{ close(); App.navigate('goals'); });
     document.getElementById('onTrackReview')?.addEventListener('click', ()=>{ close(); App.navigate('goals'); });
   }
 
