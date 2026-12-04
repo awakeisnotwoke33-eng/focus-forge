@@ -221,6 +221,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .homescreen-card h2,.homescreen-card .dm-eyebrow,.homescreen-card .dm-icon,.homescreen-card .dm-sign,.homescreen-card>.btn{text-align:center}
 .hs-steps p{font-size:12px;line-height:1.6;color:var(--muted);margin-bottom:10px;padding:8px 10px;background:var(--bg2);border-radius:8px}
 .hs-steps strong{color:var(--fg)}
+.access-card{max-height:88vh;overflow-y:auto}
+.access-fields{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.access-reveal{margin-top:14px;padding:12px;background:var(--bg2);border:1px solid var(--accent2);border-radius:var(--radius-sm);font-size:12px;text-align:left}
+.access-reveal p{font-family:monospace;color:var(--accent);word-break:break-all;margin:6px 0}
 .quest-card{max-height:88vh;overflow-y:auto}
 .quest-card .quest-killer{width:100%}
 .quest-actions{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}

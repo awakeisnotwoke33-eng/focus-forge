@@ -3269,6 +3269,96 @@
   }
   window.showFullGuide = showFullGuide;
 
+  // ---------- Optional access (email + password, no confirmation) ----------
+  function showAccessModal(){
+    const sync = window.FFSync;
+    if(!sync || !sync.ready()){ toast('Zugang noch nicht eingerichtet'); return; }
+    const signed = sync.isSignedIn();
+    const session = sync.getSession();
+    const mail = (session && session.user && session.user.email) || '';
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="guide-card access-card">
+        <button class="guide-x" data-close aria-label="Schließen">✕</button>
+        <div class="dm-eyebrow">DEIN ZUGANG · OPTIONAL</div>
+        <div class="dm-icon">🔑</div>
+        <h2>${signed?'Du bist angemeldet':'Deine Reise, auch auf anderen Geräten.'}</h2>
+        ${signed ? `
+          <p class="muted small">Angemeldet als <strong>${esc(mail)}</strong></p>
+          <p class="muted small" style="margin-top:8px">Letzte Synchronisierung: ${esc(localStorage.getItem('ff_last_sync')||'—')}</p>
+          <div class="guide-choices">
+            <button class="btn primary" id="accSyncNow">Jetzt synchronisieren</button>
+            <button class="btn ghost" id="accSignOut">Abmelden</button>
+          </div>
+        ` : `
+          <p class="muted small">E-Mail + Passwort. Keine Bestätigung, keine Werbung. Wir speichern dein Passwort nicht – du kannst es nicht zurücksetzen. Bitte aufschreiben.</p>
+          <div class="access-fields">
+            <input id="accEmail" type="email" placeholder="deine@email.de" />
+            <input id="accPass" type="password" placeholder="Passwort (merken!)" />
+          </div>
+          <div class="guide-choices">
+            <button class="btn primary" id="accSignUp">Zugang anlegen</button>
+            <button class="btn ghost" id="accSignIn">Ich hab schon einen</button>
+          </div>
+          <div id="accCard" style="display:none" class="access-reveal">
+            <strong>Das ist dein Zugang – einmalig sichtbar:</strong>
+            <p id="accCardText"></p>
+            <button class="btn small" id="accCopy">Kopieren</button>
+            <p class="muted small">Danach nicht mehr sichtbar. Aufschreiben!</p>
+          </div>
+        `}
+        <p class="muted small" style="margin-top:12px">Ohne Zugang funktioniert alles lokal wie immer.</p>
+        <div class="dm-sign">— dein Begleiter</div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = ()=> overlay.remove();
+    overlay.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', close));
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+    const values = ()=> [document.getElementById('accEmail')?.value.trim(), document.getElementById('accPass')?.value||''];
+    const reveal = (email, pass)=>{
+      const box = document.getElementById('accCard');
+      if(!box) return;
+      document.getElementById('accCardText').textContent = email+'  ·  '+pass;
+      box.style.display='block';
+    };
+    document.getElementById('accSignUp')?.addEventListener('click', async ()=>{
+      const [email, pass] = values();
+      if(!email || pass.length<8){ toast('⚠️ E-Mail + Passwort (min. 8 Zeichen)'); return; }
+      try {
+        const r = await sync.signUp(email, pass);
+        if(r.immediate){ reveal(email, pass); Store.update(s=>{ s.accessEmail=email; }); toast('🔑 Zugang angelegt'); }
+        else toast('⚠️ Bestätigung erforderlich – Auto-Confirm in Supabase anschalten');
+      } catch(e){ toast('⚠️ '+e.message); }
+    });
+    document.getElementById('accSignIn')?.addEventListener('click', async ()=>{
+      const [email, pass] = values();
+      if(!email || !pass){ toast('⚠️'); return; }
+      try {
+        await sync.signIn(email, pass);
+        const cloud = await sync.pullState();
+        if(cloud && typeof cloud==='object'){
+          Object.keys(cloud).forEach(k=>{ if(k!=='accessEmail') Store.set(k, cloud[k]); });
+          toast('☁️ Daten übernommen');
+        } else { await sync.pushState(Store.get()); toast('☁️ Daten hochgeladen'); }
+        close(); home();
+      } catch(e){ toast('⚠️ '+e.message); }
+    });
+    document.getElementById('accSyncNow')?.addEventListener('click', async ()=>{
+      try { await sync.pushState(Store.get()); toast('☁️ Synchronisiert'); } catch(e){ toast('⚠️ '+e.message); }
+    });
+    document.getElementById('accSignOut')?.addEventListener('click', async ()=>{
+      try { await sync.signOut(); } catch(e){}
+      close(); toast('Abgemeldet'); home();
+    });
+    document.getElementById('accCopy')?.addEventListener('click', ()=>{
+      const t = document.getElementById('accCardText').textContent;
+      if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=> toast('📋 Kopiert'));
+      else toast(t);
+    });
+  }
+  window.showAccessModal = showAccessModal;
+
   // ---------- Gesamt / Journey map ----------
   function map(){
     const st = Store.get();

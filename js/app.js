@@ -136,6 +136,9 @@
     applyI18n();
     updateTopbar();
     updateInstallUI();
+    // optional access: only visible when configured
+    const accessBtn = document.getElementById('accessBtn');
+    if(accessBtn && typeof window.FF_SYNC_READY==='function') accessBtn.style.display = window.FF_SYNC_READY() ? 'block' : 'none';
     // journey pill -> Gesamt/Reise
     document.getElementById('journeyBtn')?.addEventListener('click', ()=>{ AudioFX.click(); navigate('map'); });
     // dropdown menu
@@ -153,6 +156,7 @@
           else if(b.id==='ddTheme'){ const cur=Store.get('theme'); const next=cur==='dark'?'light':'dark'; Store.set('theme', next); document.documentElement.setAttribute('data-theme', next); }
           else if(b.id==='installBtn'){ handleInstall(); }
           else if(b.id==='guideBtn'){ if(typeof window.showFullGuide==='function') window.showFullGuide(); }
+          else if(b.id==='accessBtn'){ if(typeof window.showAccessModal==='function') window.showAccessModal(); }
           menu.style.display='none';
         });
       });
