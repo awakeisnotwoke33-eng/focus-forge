@@ -181,6 +181,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .dm-icon{font-size:40px;margin-bottom:6px;animation:bob 2.4s ease-in-out infinite}
 .daily-card h2{font-family:var(--display);font-size:22px;margin-bottom:10px}
 .daily-card p{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:18px}
+.dm-alts{display:flex;gap:14px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.dm-alts button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;font-family:var(--font);text-decoration:underline;text-underline-offset:3px}
+.dm-alts button:hover{color:var(--accent)}
 .dm-later{display:block;margin:12px auto 0;background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;text-decoration:underline}
 .dm-later:hover{color:var(--fg)}
 .dm-sign{margin-top:12px;font-size:11px;color:var(--muted);font-style:italic}
@@ -193,6 +196,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .guide-level{background:var(--bg2);border-radius:var(--radius-sm);padding:12px;display:flex;flex-direction:column;gap:4px}
 .guide-level strong{font-size:13px;color:var(--accent)}
 .guide-level span{font-size:12px;color:var(--muted);line-height:1.5}
+/* Start-Ritual (Habit Tracker, top) */
+.ritual-card{border-color:var(--accent);background:linear-gradient(135deg,var(--card2),var(--card))}
+.ritual-top{display:flex;gap:12px;align-items:flex-start}
+.ritual-icon{font-size:30px;flex-shrink:0}
+.ritual-card h3{font-size:16px;margin-bottom:4px}
 /* Habit Tracker */
 .habit-list{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .habit-item{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px}

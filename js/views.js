@@ -2424,11 +2424,31 @@
     const st = Store.get();
     const today = todayKey();
     const habitList = st.habits||[];
+    const hasRitual = habitList.some(h=>h.name==='Start-Ritual');
     html(`
       <section class="view habits">
         <div class="hero">
           <h1>✅ Habit Tracker</h1>
           <p class="muted">Tägliche Gewohnheiten – granular, nicht nur Streaks. Jeder Tag zählt.</p>
+        </div>
+        <div class="card ritual-card">
+          <div class="ritual-top">
+            <div class="ritual-icon">🕯️</div>
+            <div style="flex:1">
+              <h3>Start-Ritual – zuerst</h3>
+              <p class="muted small">Wasser trinken, 3 Atemzüge, „Ich beginne jetzt". Das rekonfiguriert dein Nervensystem – 3 Minuten, und der Fokus kommt von selbst.</p>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn primary small" id="addRitualHabit">${hasRitual?'✓ In deinen Gewohnheiten':'Als Habit hinzufügen'}</button>
+            <button class="icon-btn" id="ritualAddTask" title="Aufgabe erstellen">+</button>
+          </div>
+          <div id="ritualTaskBox" style="display:none;margin-top:10px">
+            <div class="row">
+              <input id="ritualTaskInput" type="text" placeholder="Was willst du angehen?" style="flex:1" />
+              <button class="btn small" id="ritualTaskSave">Aufgabe</button>
+            </div>
+          </div>
         </div>
         <div class="card">
           <h3>Neue Gewohnheit</h3>
@@ -2529,6 +2549,34 @@
         toast('🗑️');
         habits();
       });
+    });
+    // Start-Ritual: add as habit
+    document.getElementById('addRitualHabit')?.addEventListener('click', ()=>{
+      if(hasRitual){ toast('✓ Bereits dabei'); return; }
+      Store.update(s=>{
+        if(!s.habits) s.habits=[];
+        s.habits.unshift({name:'Start-Ritual', freq:'daily', log:[], created:today});
+      });
+      AudioFX.success();
+      toast('🕯️ Start-Ritual oben angelegt');
+      habits();
+    });
+    // Start-Ritual: small + -> create task inline
+    document.getElementById('ritualAddTask')?.addEventListener('click', ()=>{
+      const box = document.getElementById('ritualTaskBox');
+      box.style.display = box.style.display==='none'?'block':'none';
+      if(box.style.display==='block') document.getElementById('ritualTaskInput')?.focus();
+    });
+    document.getElementById('ritualTaskSave')?.addEventListener('click', ()=>{
+      const title = document.getElementById('ritualTaskInput').value.trim();
+      if(!title){ toast('⚠️'); return; }
+      Store.update(s=>{
+        if(!s.tasks) s.tasks=[];
+        s.tasks.unshift({id:Date.now(), title, nextAction:'Erst 3 Atemzüge, dann los', priority:'high', tag:'Ritual', done:false, createdAt:Date.now(), breakdown:[]});
+      });
+      AudioFX.success();
+      toast('✅ Aufgabe erstellt – sie ist jetzt dein One Thing');
+      habits();
     });
   }
 
@@ -2846,6 +2894,10 @@
         <h2>${esc(msg.title)}</h2>
         <p>${esc(msg.body)}</p>
         <button class="btn primary big" id="dmStart">5 Min. starten</button>
+        <div class="dm-alts">
+          <button id="dmExplore">Frei erkunden →</button>
+          <button id="dmGoals">Eigene Ziele →</button>
+        </div>
         <button class="dm-later" id="dmLater">Später</button>
         <div class="dm-sign">— dein Begleiter</div>
       </div>`;
@@ -2858,6 +2910,8 @@
       App.navigate('focus');
       AudioFX.click();
     });
+    document.getElementById('dmExplore')?.addEventListener('click', ()=>{ close(); App.navigate('home'); });
+    document.getElementById('dmGoals')?.addEventListener('click', ()=>{ close(); App.navigate('habits'); });
     document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click(); });
     overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
   }
