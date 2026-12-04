@@ -109,6 +109,8 @@ window.I18N_STRINGS = {
     'Mehr als ein Tagebuch':'More than a journal',
     'Frei erkunden':'Explore freely','Eigene Ziele':'Your own goals',
     'Deine Vision':'Your vision',
+    'EHR-LICHER CHECK':'HONEST CHECK','Bevor du bestätigst …':'Before you confirm …',
+    'Deine ehrliche Antwort (optional) …':'Your honest answer (optional) …','Doch prüfen':'Review instead','Auf Kurs bestätigt (ohne Antwort)':'Confirmed on track (no answer)',
     'Deine Longtime-Vision':'Your longtime vision','Alle ansehen':'View all','Noch auf Kurs? Schau hin, was du festgelegt hast.':'Still on track? Look at what you wrote down.',
     'Ja, auf Kurs':'Yes, on track','Prüfen':'Review','Du hast noch keine Langzeit-Vision. 1 Jahr, 3 Jahre, 10 Jahre, Lifetime – schreib sie auf.':'No longtime vision yet. 1 year, 3 years, 10 years, lifetime – write it down.',
     'Visionen schreiben':'Write visions','Ziel hat':'goal has','Ziele haben':'goals have','sich geändert oder stockt.':'changed or stalled.','Nachsehen':'Look',

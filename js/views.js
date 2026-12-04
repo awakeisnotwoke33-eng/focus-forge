@@ -280,21 +280,7 @@
     document.getElementById('homeMarkDone')?.addEventListener('click', ()=>{ if(one){ markTaskDone(one.id); } });
     document.getElementById('homeAddTask')?.addEventListener('click', ()=>{ App.navigate('tasks'); });
     document.getElementById('cueStartBtn')?.addEventListener('click', ()=>{ AudioFX.click(); Store.set('_pendingFocus', { method:'fivemin', taskId: null, duration:5 }); App.navigate('focus'); });
-    document.getElementById('visionOnTrack')?.addEventListener('click', ()=>{
-      Store.update(s=>{
-        if(!s.goals) s.goals=[];
-        s.goals.forEach(g=>{
-          if(g.status==='drift' || g.status==='changed'){
-            g.status='active';
-            g.checkIns = g.checkIns||[];
-            g.checkIns.push({date:todayKey(), status:'ontrack', reflection:'Von Home aus bestätigt: noch auf Kurs'});
-          }
-        });
-      });
-      AudioFX.success();
-      toast('✓ Auf Kurs bestätigt');
-      home();
-    });
+    document.getElementById('visionOnTrack')?.addEventListener('click', ()=>{ showOnTrackReflection(); });
     // daily quote rotation
     const quotes = (Store.get('lang')==='en') ? [
       'The best time was yesterday. The second best is now.',
@@ -3022,6 +3008,61 @@
     `);
   }
   window.showFullGuide = showFullGuide;
+
+  // ---------- On-track reflection (honest self-check) ----------
+  function showOnTrackReflection(){
+    const questions = [
+      'Woher weißt du, dass du noch auf Kurs bist – nicht nur, dass du es dir wünschst?',
+      'Was hast du in den letzten 7 Tagen konkret dafür getan?',
+      'Welches deiner Ziele trägt dich gerade wirklich – und welches nur noch aus Gewohnheit?',
+      'Wenn du ehrlich bist: Würdest du dieses Ziel heute wieder wählen?',
+      'Was wäre das kleinste Zeichen, dass du gerade *nicht* auf Kurs bist?',
+      'Wer oder was zieht dich gerade am stärksten vom Ziel weg?',
+      'Was hast du gelassen, obwohl es dir wichtig war? Warum?',
+      'Ist dein Ziel noch deins – oder ist es inzwischen das Ziel eines anderen?',
+      'Was würde sich verändern, wenn du dieses Ziel loslässt?',
+      'Welche kleine Sache könntest du heute tun, die morgen „auf Kurs" wahr macht?'
+    ];
+    const q = questions[new Date().getDate() % questions.length];
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="guide-card ontrack-card">
+        <button class="guide-x" data-close aria-label="Schließen">✕</button>
+        <div class="dm-eyebrow">EHR-LICHER CHECK</div>
+        <div class="dm-icon">🪞</div>
+        <h2>Bevor du bestätigst …</h2>
+        <p class="ontrack-question">„${esc(q)}"</p>
+        <textarea id="onTrackAnswer" rows="3" placeholder="Deine ehrliche Antwort (optional) …"></textarea>
+        <div class="guide-choices">
+          <button class="btn primary" id="onTrackConfirm">✓ Ja, auf Kurs</button>
+          <button class="btn ghost" id="onTrackReview">Doch prüfen →</button>
+        </div>
+        <div class="dm-sign">— dein Begleiter</div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = ()=> overlay.remove();
+    overlay.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', close));
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+    document.getElementById('onTrackConfirm')?.addEventListener('click', ()=>{
+      const answer = document.getElementById('onTrackAnswer').value.trim();
+      Store.update(s=>{
+        if(!s.goals) s.goals=[];
+        s.goals.forEach(g=>{
+          if(g.status==='drift' || g.status==='changed'){
+            g.status='active';
+            g.checkIns = g.checkIns||[];
+            g.checkIns.push({date:todayKey(), status:'ontrack', reflection: answer || 'Auf Kurs bestätigt (ohne Antwort)'});
+          }
+        });
+      });
+      close();
+      AudioFX.success();
+      toast('✓ Auf Kurs bestätigt');
+      home();
+    });
+    document.getElementById('onTrackReview')?.addEventListener('click', ()=>{ close(); App.navigate('goals'); });
+  }
 
   // ---------- Daily personal message (the companion's voice) ----------
   function buildDailyMessage(){

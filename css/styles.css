@@ -206,6 +206,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .home-vision-line{font-size:14px;font-style:italic;margin-top:8px;line-height:1.5}
 .vision-change-trace{margin-top:10px;padding:8px 10px;background:var(--bg2);border-radius:8px;font-size:12px;color:var(--muted)}
 .link-btn{background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;font-family:var(--font);text-decoration:underline}
+.ontrack-card textarea{width:100%;margin-top:12px;font-size:13px}
+.ontrack-question{font-size:14px;font-style:italic;color:var(--fg);line-height:1.6;margin:10px 0;padding:12px;background:var(--bg2);border-left:2px solid var(--accent2);border-radius:0 8px 8px 0}
 /* Vision (Goals + Session) */
 .vision-card{border-color:var(--accent2)}
 .vision-preview{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
