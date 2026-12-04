@@ -3033,6 +3033,86 @@
   }
   window.showFullGuide = showFullGuide;
 
+  // ---------- First-run quest: 3 focus killers → 1 thing → goal? → vision ----------
+  function showStartQuest(){
+    const st = Store.get();
+    if(!st.onboarded || st.onboardingQuestDone) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="guide-card quest-card">
+        <button class="guide-x" data-close aria-label="Später">✕</button>
+        <div class="dm-eyebrow">DEIN START · 3 SCHRITTE</div>
+        <div class="dm-icon">🎯</div>
+        <h2>Was zieht dich gerade am stärksten?</h2>
+        <p class="muted small">Drei Fokus-Killer. Ehrlich – keiner sieht sie außer dir.</p>
+        ${[0,1,2].map(i=>`<input class="quest-killer" data-k="${i}" type="text" placeholder="Ablenkung ${i+1} …" style="margin-top:8px" />`).join('')}
+        <div id="questStep2" style="display:none">
+          <p class="muted small" style="margin-top:14px"><strong>Und was würdest du als Erstes angehen?</strong> Eine Sache reicht.</p>
+          <input id="questThing" type="text" placeholder="Meine eine Sache …" />
+          <p class="muted small" style="margin-top:10px">Soll das dein erstes Ziel sein?</p>
+          <div class="guide-choices">
+            <button class="btn primary small" id="questGoalYes">Ja, als Ziel</button>
+            <button class="btn ghost small" id="questGoalNo">Nein, erstmal nur die Sache</button>
+          </div>
+        </div>
+        <div id="questStep3" style="display:none">
+          <p class="muted small" style="margin-top:14px"><strong>Hast du schon eine Langzeit-Vision?</strong></p>
+          <div class="guide-choices">
+            <button class="btn primary small" id="questVisionYes">Ja, eintragen →</button>
+            <button class="btn ghost small" id="questVisionNo">Nein, später</button>
+          </div>
+        </div>
+        <div class="quest-actions" style="margin-top:12px">
+          <button class="btn primary" id="questNext">Weiter →</button>
+          <button class="btn ghost small" id="questSkip">Später</button>
+        </div>
+        <div class="dm-sign">— dein Begleiter</div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const close = ()=> overlay.remove();
+    overlay.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', close));
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+    const finish = ()=>{
+      const killers = [...overlay.querySelectorAll('.quest-killer')].map(x=>x.value.trim()).filter(Boolean);
+      const thing = (document.getElementById('questThing')?.value||'').trim();
+      Store.update(s=>{
+        s.onboardingQuestDone = true;
+        s.focusKillers = killers;
+        s.firstThing = thing;
+        if(thing){ s.tasks.unshift({id:Date.now(), title:thing, nextAction:'3 Atemzüge, dann los', priority:'high', tag:'Start', done:false, createdAt:Date.now(), breakdown:[]}); }
+      });
+      close();
+      AudioFX.success();
+      Confetti.burst();
+      toast('🎯 Dein Start ist gespeichert');
+      if(typeof home === 'function') home();
+    };
+    document.getElementById('questSkip')?.addEventListener('click', ()=>{
+      Store.update(s=>{ s.onboardingQuestDone = true; });
+      close();
+    });
+    document.getElementById('questNext')?.addEventListener('click', ()=>{
+      const step2 = document.getElementById('questStep2');
+      if(step2.style.display==='none'){ step2.style.display='block'; document.getElementById('questNext').textContent='Weiter →'; return; }
+      finish();
+    });
+    document.getElementById('questGoalYes')?.addEventListener('click', ()=>{
+      const thing = (document.getElementById('questThing')?.value||'').trim();
+      if(thing) Store.update(s=>{ s.goals.push({id:Date.now(), title:thing, vision:'Aus deinem ersten Schritt', category:'sinn', targetDate:'', status:'active', created:todayKey(), checkIns:[], history:[]}); });
+      document.getElementById('questStep3').style.display='block';
+      document.getElementById('questNext').style.display='none';
+      toast('🎯 Als erstes Ziel gespeichert');
+    });
+    document.getElementById('questGoalNo')?.addEventListener('click', ()=>{
+      document.getElementById('questStep3').style.display='block';
+      document.getElementById('questNext').style.display='none';
+    });
+    document.getElementById('questVisionYes')?.addEventListener('click', ()=>{ finish(); Store.set('lang', Store.get('lang')); App.navigate('goals'); });
+    document.getElementById('questVisionNo')?.addEventListener('click', finish);
+  }
+  window.showStartQuest = showStartQuest;
+
   // ---------- On-track reflection (honest self-check) ----------
   function showOnTrackReflection(){
     const questions = [
@@ -3180,8 +3260,8 @@
     });
     document.getElementById('dmExplore')?.addEventListener('click', ()=>{ close(); App.navigate('home'); });
     document.getElementById('dmGoals')?.addEventListener('click', ()=>{ close(); App.navigate('goals'); });
-    document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click(); });
-    overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+    document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click(); if(typeof window.showStartQuest==='function') window.showStartQuest(); });
+    overlay.addEventListener('click', e=>{ if(e.target===overlay){ close(); if(typeof window.showStartQuest==='function') window.showStartQuest(); } });
   }
   window.showDailyMessage = showDailyMessage;
 

@@ -174,6 +174,8 @@
     navigate(st.onboarded ? 'home' : 'onboarding');
     // daily companion message (once per day, after 00:00)
     if(typeof window.showDailyMessage === 'function') window.showDailyMessage();
+    // first-run quest (only if no daily overlay is currently up)
+    if(!document.querySelector('.daily-overlay') && typeof window.showStartQuest === 'function') window.showStartQuest();
     // daily reminder check
     if(st.settings.notifications) scheduleReminder();
   }
