@@ -88,6 +88,12 @@
     const habitStrength = Math.round((daySet.size/14)*100);
     const weekKey = getWeekKey();
     const shieldAvailable = (st.streak.freezeWeek===weekKey) ? (st.streak.freezesUsed<1) : true;
+    // vision anchor + changed-goal trace
+    const visionLabels = {'1j':'In 1 Jahr','3j':'In 3 Jahren','10j':'In 10 Jahren','life':'Lifetime'};
+    const visionKeys = ['1j','3j','10j','life'];
+    const filledV = visionKeys.filter(k=> (st.visions||{})[k]);
+    const activeVisionKey = filledV.length ? filledV[new Date().getDate() % filledV.length] : null;
+    const changedGoals = (st.goals||[]).filter(g=> g.status==='changed' || g.status==='drift');
     const profile = st.user.profile;
     const recommended = window.METHODS.filter(m=>m.bestFor.includes(profile)).slice(0,3);
     html(`
@@ -187,6 +193,25 @@
           </div>`;
         })()}
 
+        <div class="card home-vision-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <h3>🌅 Deine Longtime-Vision</h3>
+            <button class="btn ghost small" onclick="App.navigate('goals')">Alle ansehen →</button>
+          </div>
+          ${activeVisionKey ? `
+            <p class="home-vision-line"><span class="muted small">${visionLabels[activeVisionKey]}:</span> „${esc(st.visions[activeVisionKey])}"</p>
+            <p class="muted small" style="margin-top:6px">Noch auf Kurs? Schau hin, was du festgelegt hast.</p>
+            <div class="row" style="margin-top:8px">
+              <button class="btn primary small" id="visionOnTrack">✓ Ja, auf Kurs</button>
+              <button class="btn ghost small" onclick="App.navigate('goals')">↻ Prüfen</button>
+            </div>
+          ` : `
+            <p class="muted small">Du hast noch keine Langzeit-Vision. 1 Jahr, 3 Jahre, 10 Jahre, Lifetime – schreib sie auf.</p>
+            <button class="btn primary small" onclick="App.navigate('goals')" style="margin-top:8px">Visionen schreiben →</button>
+          `}
+          ${changedGoals.length ? `<div class="vision-change-trace">↻ ${changedGoals.length} ${changedGoals.length===1?'Ziel hat':'Ziele haben'} sich geändert oder stockt. <button class="link-btn" onclick="App.navigate('goals')">Nachsehen →</button></div>` : ''}
+        </div>
+
         <div class="stats-grid">
           <div class="stat-card hero-stat"><div class="stat-val">${habitStrength}%</div><div class="stat-label">Gewohnheits-Stärke (14T)</div></div>
           <div class="stat-card"><div class="stat-val" id="streakVal">${st.streak.current}</div><div class="stat-label">${t('home.streak')} ${shieldAvailable?'🛡️':''}</div></div>
@@ -255,6 +280,21 @@
     document.getElementById('homeMarkDone')?.addEventListener('click', ()=>{ if(one){ markTaskDone(one.id); } });
     document.getElementById('homeAddTask')?.addEventListener('click', ()=>{ App.navigate('tasks'); });
     document.getElementById('cueStartBtn')?.addEventListener('click', ()=>{ AudioFX.click(); Store.set('_pendingFocus', { method:'fivemin', taskId: null, duration:5 }); App.navigate('focus'); });
+    document.getElementById('visionOnTrack')?.addEventListener('click', ()=>{
+      Store.update(s=>{
+        if(!s.goals) s.goals=[];
+        s.goals.forEach(g=>{
+          if(g.status==='drift' || g.status==='changed'){
+            g.status='active';
+            g.checkIns = g.checkIns||[];
+            g.checkIns.push({date:todayKey(), status:'ontrack', reflection:'Von Home aus bestätigt: noch auf Kurs'});
+          }
+        });
+      });
+      AudioFX.success();
+      toast('✓ Auf Kurs bestätigt');
+      home();
+    });
     // daily quote rotation
     const quotes = (Store.get('lang')==='en') ? [
       'The best time was yesterday. The second best is now.',
@@ -2927,21 +2967,35 @@
     const n = (st.sessions||[]).length;
     if(n===0 && !st.guideShown1){
       Store.set('guideShown1', true);
-      guideOverlay(`
-        <div class="dm-eyebrow">DEINE ERSTE SESSION · AN DIE HAND GENOMMEN</div>
+      const ov = guideOverlay(`
+        <button class="guide-x" data-close aria-label="Schließen">✕</button>
+        <div class="dm-eyebrow">WILLKOMMEN BEI FOCUSFORGE</div>
         <div class="dm-icon">⚡</div>
-        <h2>Drei Schritte. Mehr nicht.</h2>
+        <h2>Schön, dass du da bist.</h2>
+        <p class="muted small" style="font-size:13px;line-height:1.6">Hier ist eine Empfehlung, wie du startest – oder sieh dich einfach um.</p>
         <ol class="guide-steps">
-          <li><strong>Methode ist gewählt:</strong> 5-Minuten-Regel. Perfekt für heute.</li>
-          <li><strong>Dauer:</strong> 5 Minuten reichen. Danach darfst du aufhören.</li>
-          <li><strong>Jetzt:</strong> Start drücken. Der Rest macht sich selbst.</li>
+          <li><strong>Empfehlung:</strong> 5-Minuten-Regel. Start drücken, danach darfst du aufhören.</li>
+          <li><strong>Oder:</strong> Sieh dich um. Visionen, Aufgaben und Reflexionen warten auf dich.</li>
         </ol>
-        <button class="btn primary big" data-close style="margin-top:16px">Verstanden, los geht's</button>
+        <div class="guide-choices">
+          <button class="btn primary" id="guideStart">5 Min. starten</button>
+          <button class="btn ghost" id="guideExplore">Ich seh mich um</button>
+        </div>
         <div class="dm-sign">— dein Begleiter</div>
       `);
+      document.getElementById('guideStart')?.addEventListener('click', ()=>{
+        ov.remove();
+        Store.set('_pendingFocus', { method:'fivemin', taskId:null, duration:5 });
+        App.navigate('focus');
+      });
+      document.getElementById('guideExplore')?.addEventListener('click', ()=>{
+        ov.remove();
+        App.navigate('home');
+      });
     } else if(n===1 && !st.guideShown2){
       Store.set('guideShown2', true);
       guideOverlay(`
+        <button class="guide-x" data-close aria-label="Schließen">✕</button>
         <div class="dm-eyebrow">DEINE ZWEITE SESSION</div>
         <div class="dm-icon">🌱</div>
         <h2>Du warst schon da. Beim zweiten Mal wird's leichter.</h2>
