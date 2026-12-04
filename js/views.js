@@ -187,54 +187,6 @@
           </div>`;
         })()}
 
-        <div class="card" style="background:linear-gradient(135deg,#1a1a3e,var(--card));border-color:#8b5cf6">
-          <h3>🌀 Gateway Experience entdecken</h3>
-          <p class="muted small">Robert Monroe's Hemi-Sync® – das Tor zu erweiterten Bewusstseinszuständen. Kostenlos auf YouTube (Waves 1–8).</p>
-          <button class="btn primary small" onclick="App.navigate('gateway')" style="margin-top:8px">Zum Gateway →</button>
-        </div>
-
-        <div class="card" style="background:linear-gradient(135deg,#2a2a2a,var(--card));border-color:#6b7280">
-          <h3>🌑 Schattenarbeit</h3>
-          <p class="muted small">Carl Jung: "Man wird nicht erleuchtet, indem man sich Lichtgestalten vorstellt, sondern indem man die Dunkelheit bewusst macht." Integration statt Unterdrückung.</p>
-          <button class="btn primary small" onclick="App.navigate('shadow')" style="margin-top:8px">Zur Schattenarbeit →</button>
-        </div>
-
-        <div class="card" style="background:linear-gradient(135deg,#3a2a1a,var(--card));border-color:#f59e0b">
-          <h3>⚗️ Wahre Alchemie</h3>
-          <p class="muted small">Nigredo → Albedo → Citrinitas → Rubedo. Dein "Blei" wird zu Gold, wenn du es durchschreitest, nicht umgehst.</p>
-          <button class="btn primary small" onclick="App.navigate('alchemy')" style="margin-top:8px">Zur Alchemie →</button>
-        </div>
-
-        <div class="card" style="background:linear-gradient(135deg,#1a3a2a,var(--card));border-color:#22c55e">
-          <h3>🤝 Beziehungen</h3>
-          <p class="muted small">Die #1 Lebensbereich nach Gesundheit. Beziehungs-Journal, Kommunikations-Übungen, soziale Batterie.</p>
-          <button class="btn primary small" onclick="App.navigate('relationships')" style="margin-top:8px">Zu Beziehungen →</button>
-        </div>
-
-        <div class="card" style="background:linear-gradient(135deg,#1a2a1a,var(--card));border-color:#4ade80">
-          <h3>✅ Habit Tracker</h3>
-          <p class="muted small">Tägliche Gewohnheiten granular tracken. Streaks pro Habit, 7-Tage-Übersicht.</p>
-          <button class="btn primary small" onclick="App.navigate('habits')" style="margin-top:8px">Zum Tracker →</button>
-        </div>
-
-        <div class="card" style="background:linear-gradient(135deg,#2a2a1a,var(--card));border-color:#fbbf24">
-          <h3>💰 Finanzen</h3>
-          <p class="muted small">Bewusstsein statt Budget. Einnahmen/Ausgaben tracken, Muster erkennen.</p>
-          <button class="btn primary small" onclick="App.navigate('finances')" style="margin-top:8px">Zu Finanzen →</button>
-        </div>
-
-        <div class="card" style="background:linear-gradient(135deg,#1a1a2a,var(--card));border-color:#818cf8">
-          <h3>📚 Lernen</h3>
-          <p class="muted small">Spaced Repetition, Active Recall, Feynman-Technik. Lernen als Gewohnheit.</p>
-          <button class="btn primary small" onclick="App.navigate('learning')" style="margin-top:8px">Zum Lernen →</button>
-        </div>
-
-        <div class="card" style="background:linear-gradient(135deg,#2a1a2a,var(--card));border-color:#c084fc">
-          <h3>🎨 Kreativität</h3>
-          <p class="muted small">Ideen sammeln, kreativ werden, ausdrücken. Kreativität als Gewohnheit.</p>
-          <button class="btn primary small" onclick="App.navigate('creativity')" style="margin-top:8px">Zur Kreativität →</button>
-        </div>
-
         <div class="stats-grid">
           <div class="stat-card hero-stat"><div class="stat-val">${habitStrength}%</div><div class="stat-label">Gewohnheits-Stärke (14T)</div></div>
           <div class="stat-card"><div class="stat-val" id="streakVal">${st.streak.current}</div><div class="stat-label">${t('home.streak')} ${shieldAvailable?'🛡️':''}</div></div>
@@ -2778,6 +2730,119 @@
     });
   }
 
+  // ---------- Goals & Vision view ----------
+  function goals(){
+    const st = Store.get();
+    const today = todayKey();
+    const list = st.goals||[];
+    const catIcon = c => ({alltag:'🌅', gesundheit:'💚', beziehungen:'🤝', arbeit:'💼', kreativitaet:'🎨', sinn:'🌱'}[c]||'🎯');
+    const catLabel = c => ({alltag:'Alltag', gesundheit:'Gesundheit', beziehungen:'Beziehungen', arbeit:'Arbeit', kreativitaet:'Kreativität', sinn:'Sinn & Entwicklung'}[c]||c);
+    const statusLabel = s => ({active:'aktiv', drift:'ins Stocken', changed:'geändert', done:'erreicht'}[s]||s||'aktiv');
+    html(`
+      <section class="view goals">
+        <div class="hero">
+          <h1>🎯 Ziele & Vision</h1>
+          <p class="muted">Längerfristig denken, regelmäßig checken – und merken, wenn sich ein Ziel verschiebt. Das ist manchmal der Flow, nicht das Scheitern.</p>
+        </div>
+        <div class="card">
+          <h3>Neues Ziel</h3>
+          <div class="row">
+            <input id="goalTitle" type="text" placeholder="Was willst du erreichen?" style="flex:1" />
+            <select id="goalCat">
+              <option value="alltag">Alltag</option>
+              <option value="gesundheit">Gesundheit</option>
+              <option value="beziehungen">Beziehungen</option>
+              <option value="arbeit">Arbeit</option>
+              <option value="kreativitaet">Kreativität</option>
+              <option value="sinn">Sinn & Entwicklung</option>
+            </select>
+            <input id="goalDate" type="date" />
+          </div>
+          <textarea id="goalVision" rows="2" placeholder="Vision: Wie fühlt es sich an, wenn es da ist?" style="margin-top:8px"></textarea>
+          <button class="btn primary small" id="addGoal" style="margin-top:8px">Ziel anlegen</button>
+        </div>
+        ${list.length===0 ? '<div class="card"><p class="muted">Noch keine Ziele. Ein Ziel reicht – der Rest kommt von selbst.</p></div>' : list.map((g,gi)=>{
+          const days = g.targetDate ? Math.ceil((new Date(g.targetDate).getTime()-Date.now())/86400000) : null;
+          const last = (g.checkIns||[]).slice(-1)[0];
+          return `<div class="card goal-card goal-${esc(g.status||'active')}">
+            <div class="goal-top">
+              <div class="goal-icon">${catIcon(g.category)}</div>
+              <div style="flex:1">
+                <h3>${esc(g.title)}</h3>
+                <p class="goal-vision">„${esc(g.vision||'—')}"</p>
+              </div>
+              <span class="goal-status">${statusLabel(g.status)}</span>
+            </div>
+            <div class="muted small">${catLabel(g.category)}${days!==null?' · '+(days>=0?'Noch '+days+' Tage':Math.abs(days)+' Tage über dem Ziel'):''} · angelegt ${g.created}</div>
+            ${last?`<div class="goal-last">Letzter Check: <strong>${statusLabel(last.status)}</strong>${last.reflection?' · '+esc(last.reflection):''} <span class="muted small">${last.date}</span></div>`:''}
+            <textarea class="goal-reflection" data-refl="${gi}" rows="2" placeholder="Kurze Reflexion (optional) …"></textarea>
+            <div class="goal-actions">
+              <button class="btn small" data-check="${gi}" data-val="ontrack">✓ On track</button>
+              <button class="btn ghost small" data-check="${gi}" data-val="drift">~ Ins Stocken</button>
+              <button class="btn ghost small" data-check="${gi}" data-val="changed">↻ Ziel geändert</button>
+              <button class="icon-btn" data-delgoal="${gi}" title="Löschen">🗑️</button>
+            </div>
+            ${(g.history||[]).length?`<details class="goal-history"><summary>${g.history.length} frühere Fassungen</summary>${g.history.map(h=>`<div class="muted small">${esc(h.title)} · ${esc(h.vision||'')} <span>${h.date}</span></div>`).join('')}</details>`:''}
+          </div>`;
+        }).join('')}
+        <div class="card">
+          <h3>💡 Reflektionsfrage</h3>
+          <p class="muted small">„Hat sich das Ziel verändert – und ist das gut so?" Ein Ziel zu wechseln ist kein Scheitern. Manchmal ist es der Flow, der dich weiterträgt. Manchmal ist es Ausweichen – und auch das darfst du sehen.</p>
+        </div>
+      </section>
+    `);
+    document.getElementById('addGoal')?.addEventListener('click', ()=>{
+      const title = document.getElementById('goalTitle').value.trim();
+      if(!title){ toast('⚠️'); return; }
+      const category = document.getElementById('goalCat').value;
+      const targetDate = document.getElementById('goalDate').value;
+      const vision = document.getElementById('goalVision').value.trim();
+      Store.update(s=>{
+        if(!s.goals) s.goals=[];
+        s.goals.push({id:Date.now(), title, vision, category, targetDate, status:'active', created:today, checkIns:[], history:[]});
+      });
+      AudioFX.success();
+      toast('🎯 Ziel angelegt');
+      goals();
+    });
+    document.querySelectorAll('[data-check]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const gi = +b.dataset.check;
+        const val = b.dataset.val;
+        const reflEl = document.querySelector('[data-refl="'+gi+'"]');
+        const reflection = reflEl ? reflEl.value.trim() : '';
+        Store.update(s=>{
+          const g = s.goals[gi];
+          if(!g) return;
+          if(val==='changed'){
+            g.history = g.history||[];
+            g.history.push({title:g.title, vision:g.vision, date:today});
+            g.status='changed';
+            if(reflection){
+              g.title = reflection.length>60 ? reflection.slice(0,60)+'…' : reflection;
+              g.vision = 'Neues Ziel – aus der Reflexion vom '+today;
+            }
+          } else {
+            g.status = val==='ontrack'?'active':'drift';
+          }
+          g.checkIns = g.checkIns||[];
+          g.checkIns.push({date:today, status:val, reflection});
+        });
+        AudioFX.click();
+        toast(val==='changed'?'↻ Ziel aktualisiert':val==='ontrack'?'✓ On track':'~ Notiert');
+        goals();
+      });
+    });
+    document.querySelectorAll('[data-delgoal]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        if(!confirm('Ziel löschen?')) return;
+        Store.update(s=>{ s.goals.splice(+b.dataset.delgoal,1); });
+        toast('🗑️');
+        goals();
+      });
+    });
+  }
+
   // ---------- Guided first sessions + quick guide ----------
   function guideOverlay(inner){
     const overlay = document.createElement('div');
@@ -2911,7 +2976,7 @@
       AudioFX.click();
     });
     document.getElementById('dmExplore')?.addEventListener('click', ()=>{ close(); App.navigate('home'); });
-    document.getElementById('dmGoals')?.addEventListener('click', ()=>{ close(); App.navigate('habits'); });
+    document.getElementById('dmGoals')?.addEventListener('click', ()=>{ close(); App.navigate('goals'); });
     document.getElementById('dmLater')?.addEventListener('click', ()=>{ close(); AudioFX.click(); });
     overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
   }
@@ -2942,7 +3007,7 @@
 
   window.showMoodModal = showMoodModal;
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity };
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals };
 
   // helpers
   function toast(msg){

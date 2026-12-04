@@ -196,6 +196,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .guide-level{background:var(--bg2);border-radius:var(--radius-sm);padding:12px;display:flex;flex-direction:column;gap:4px}
 .guide-level strong{font-size:13px;color:var(--accent)}
 .guide-level span{font-size:12px;color:var(--muted);line-height:1.5}
+/* Goals & Vision */
+.goal-card{border-left:3px solid var(--accent)}
+.goal-changed{border-left-color:var(--accent2)}
+.goal-drift{border-left-color:var(--muted)}
+.goal-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}
+.goal-icon{font-size:28px;flex-shrink:0}
+.goal-card h3{font-size:16px;margin-bottom:4px}
+.goal-vision{font-style:italic;color:var(--muted);font-size:13px;line-height:1.5}
+.goal-status{font-size:10px;text-transform:uppercase;letter-spacing:.5px;background:var(--card2);border-radius:999px;padding:3px 8px;color:var(--accent);font-weight:700}
+.goal-last{margin-top:8px;font-size:12px;background:var(--bg2);padding:8px 10px;border-radius:8px}
+.goal-reflection{width:100%;margin-top:8px;font-size:12px}
+.goal-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.goal-history{margin-top:10px;font-size:12px}
+.goal-history summary{cursor:pointer;color:var(--muted)}
 /* Start-Ritual (Habit Tracker, top) */
 .ritual-card{border-color:var(--accent);background:linear-gradient(135deg,var(--card2),var(--card))}
 .ritual-top{display:flex;gap:12px;align-items:flex-start}
