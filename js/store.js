@@ -6,6 +6,8 @@
     firstUseDate: null,
     lastExportDate: null,
     lastDailyMessage: null,
+    visionImage: null,
+    visions: { '1j':'', '3j':'', '10j':'', 'life':'' },
     installDismissed: false,
     appInstalled: false,
     guideShown1: false,
@@ -27,7 +29,7 @@
     update(fn){ if(state===null) load(); fn(state); save(); return state; },
     reset(){ state = Object.assign({}, defaultState); save(); return state; },
     export(){ return JSON.stringify(state, null, 2); },
-    import(json){ try { const o = JSON.parse(json); if(typeof o!=='object' || o===null) return false; const safe = Object.assign({}, defaultState, o); if(!Array.isArray(safe.tasks)) safe.tasks=[]; if(!Array.isArray(safe.sessions)) safe.sessions=[]; if(!Array.isArray(safe.wins)) safe.wins=[]; if(!Array.isArray(safe.distractions)) safe.distractions=[]; if(!Array.isArray(safe.gratitude)) safe.gratitude=[]; if(!Array.isArray(safe.badges)) safe.badges=[]; state = safe; save(); return true; } catch(e){ return false; } }
+    import(json){ try { const o = JSON.parse(json); if(typeof o!=='object' || o===null) return false; const safe = Object.assign({}, defaultState, o); if(!Array.isArray(safe.tasks)) safe.tasks=[]; if(!Array.isArray(safe.sessions)) safe.sessions=[]; if(!Array.isArray(safe.wins)) safe.wins=[]; if(!Array.isArray(safe.distractions)) safe.distractions=[]; if(!Array.isArray(safe.gratitude)) safe.gratitude=[]; if(!Array.isArray(safe.badges)) safe.badges=[]; if(typeof safe.visionImage!=='string') safe.visionImage=null; if(!safe.visions || typeof safe.visions!=='object') safe.visions={'1j':'','3j':'','10j':'','life':''}; state = safe; save(); return true; } catch(e){ return false; } }
   };
   window.Store.init();
 })();

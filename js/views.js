@@ -503,6 +503,16 @@
           </div>
 
           <div class="card focus-timer-card">
+            ${(() => {
+              const s = Store.get();
+              if(s.visionImage) return `<div class="session-vision" id="sessionVision"><img src="${esc(s.visionImage)}" alt="Deine Vision" /><span>Du machst das für dieses Bild.</span></div>`;
+              const keys = ['1j','3j','10j','life'];
+              const labels = {'1j':'In 1 Jahr','3j':'In 3 Jahren','10j':'In 10 Jahren','life':'Lifetime'};
+              const filled = keys.filter(k=> (s.visions||{})[k]);
+              if(!filled.length) return '';
+              const k = filled[new Date().getDate() % filled.length];
+              return `<div class="session-vision-text" id="sessionVision"><span class="sv-label">${labels[k]}</span><span>„${esc(s.visions[k])}"</span></div>`;
+            })()}
             <div class="companion" id="companion">${esc(Store.get().user.emoji||'🦊')}</div>
             <div class="method-banner" id="methodBanner">${window.methodById(focusMethod).icon} ${esc(methodName(window.methodById(focusMethod)))}</div>
             <div class="breathe" id="breathe">${t('focus.breathe')}</div>
@@ -2744,6 +2754,23 @@
           <h1>🎯 Ziele & Vision</h1>
           <p class="muted">Längerfristig denken, regelmäßig checken – und merken, wenn sich ein Ziel verschiebt. Das ist manchmal der Flow, nicht das Scheitern.</p>
         </div>
+        <div class="card vision-card">
+          <h3>🖼️ Deine Vision</h3>
+          <p class="muted small">Ein Bild, das <strong>du selbst wählst</strong> – kein Generator, kein Stock. Es erscheint bei deiner nächsten Session als Anker.</p>
+          <input id="visionUpload" type="file" accept="image/*" style="margin-top:10px" />
+          ${st.visionImage ? `<div class="vision-preview"><img src="${esc(st.visionImage)}" alt="Deine Vision" /><button class="btn ghost small" id="visionRemove">Entfernen</button></div>` : ''}
+        </div>
+        <div class="card">
+          <h3>✍️ Visionen zum Eintragen (statt Bild)</h3>
+          <p class="muted small">Kein Bild nötig. Schreib auf, was du in 1 Jahr, 3 Jahren, 10 Jahren und fürs ganze Leben siehst – es bleibt statisch stehen.</p>
+          ${[['1j','In 1 Jahr'],['3j','In 3 Jahren'],['10j','In 10 Jahren'],['life','Lifetime']].map(([k,label])=>`
+            <div class="field">
+              <label>${label}</label>
+              <textarea class="vision-text" data-vision="${k}" rows="2" placeholder="${esc(label)} …">${esc((st.visions||{})[k]||'')}</textarea>
+            </div>
+          `).join('')}
+          <button class="btn primary small" id="saveVisions">Visionen speichern</button>
+        </div>
         <div class="card">
           <h3>Neues Ziel</h3>
           <div class="row">
@@ -2791,6 +2818,45 @@
         </div>
       </section>
     `);
+    document.getElementById('visionUpload')?.addEventListener('change', (e)=>{
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      if(!file.type.startsWith('image/')){ toast('⚠️ Nur Bilder'); return; }
+      if(file.size > 12*1024*1024){ toast('⚠️ Bild zu groß (max 12 MB)'); return; }
+      const reader = new FileReader();
+      reader.onload = (ev)=>{
+        const img = new Image();
+        img.onload = ()=>{
+          try {
+            const max = 900;
+            const scale = Math.min(1, max/Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            const data = c.toDataURL('image/jpeg', 0.82);
+            Store.update(s=>{ s.visionImage = data; });
+            AudioFX.success();
+            toast('🖼️ Vision gespeichert');
+            goals();
+          } catch(err){ toast('⚠️ Bild konnte nicht gelesen werden'); }
+        };
+        img.onerror = ()=> toast('⚠️ Bild konnte nicht gelesen werden');
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('saveVisions')?.addEventListener('click', ()=>{
+      const v = {};
+      document.querySelectorAll('.vision-text').forEach(ta=>{ v[ta.dataset.vision] = ta.value.trim(); });
+      Store.update(s=>{ s.visions = v; });
+      AudioFX.success();
+      toast('✍️ Visionen gespeichert');
+    });
+    document.getElementById('visionRemove')?.addEventListener('click', ()=>{
+      Store.update(s=>{ s.visionImage = null; });
+      toast('🗑️ Vision entfernt');
+      goals();
+    });
     document.getElementById('addGoal')?.addEventListener('click', ()=>{
       const title = document.getElementById('goalTitle').value.trim();
       if(!title){ toast('⚠️'); return; }
