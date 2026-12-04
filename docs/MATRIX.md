@@ -13,6 +13,10 @@ Stand: 2026-12-03. Alles Wesentliche in einem Atemzug.
 
 Drumherum (Alltag, wo es landet): Fokus, Habits, Tagebuch, Health, Beziehungen, Finanzen, Lernen, Kreativität, Selbsttests, Logic Bridges.
 
+## Über Menschen (fürs Feedback, wenn ich Tunnelblick habe)
+**Menschen sind sprunghaft – und das ist Information, kein Fehler.**
+Was beim Reflektieren wichtig wirkt, kann in der Session längst nebensächlich sein. Deshalb: Ziele und One-Things dürfen *für diese Session* gelten, nicht für immer. Immer fragen: „Wird hier gerade ein Schnappschuss zum Dauerziel gemacht?" – und wenn ja, widersprechen. Der Fokus-Select hat deshalb „＋ Neues Ziel" direkt im Formular (siehe Focus-View).
+
 ## Die 6 Regeln (unverhandelbar)
 1. Tiefe statt Breite – keine 20. App, keine neuen Themenfelder
 2. Kein Funnel, kein Popup, kein Drängen – passiv anbieten
