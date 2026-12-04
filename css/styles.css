@@ -230,6 +230,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .session-vision span{font-size:11px;color:var(--muted);font-style:italic}
 .session-vision-text{background:var(--bg2);border:1px solid var(--accent2);border-radius:var(--radius-sm);padding:10px;margin-bottom:10px;text-align:center;display:flex;flex-direction:column;gap:4px;font-size:12px}
 .sv-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);font-weight:700}
+/* Finances: accounts */
+.account-switcher{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+.account-chips{display:flex;gap:6px;flex-wrap:wrap}
+.account-chip{background:var(--bg2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:12px;font-family:var(--font)}
+.account-chip:hover{border-color:var(--accent)}
+.account-chip.selected{background:var(--accent);color:#0b0d1a;border-color:var(--accent);font-weight:700}
+.account-nav{display:flex;gap:6px}
+.account-card{border-left:3px solid var(--accent)}
+.cat-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+.cat-row>span{width:90px;flex-shrink:0;color:var(--muted)}
+.cat-bar{flex:1;height:6px;background:var(--bg2);border-radius:999px;overflow:hidden}
+.cat-bar>div{height:100%;background:var(--accent2)}
+.cat-row>strong{width:80px;text-align:right;font-size:11px}
 /* Goals & Vision */
 .goal-card{border-left:3px solid var(--accent)}
 .goal-changed{border-left-color:var(--accent2)}

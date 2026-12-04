@@ -4,6 +4,7 @@
   const esc = (s) => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   function html(s){ main().innerHTML = s; applyI18n(); }
+  let finSelectedAccount = 'all';
 
   // ---------- Onboarding ----------
   function onboarding(){
@@ -2604,30 +2605,74 @@
   function finances(){
     const st = Store.get();
     const today = todayKey();
-    const entries = st.finances||[];
     const thisMonth = today.slice(0,7);
+    const accounts = st.accounts||[];
+    if(finSelectedAccount!=='all' && !accounts.some(a=>a.id===finSelectedAccount)) finSelectedAccount='all';
+    const inScope = e => finSelectedAccount==='all' ? true : e.accountId===finSelectedAccount;
+    const entries = (st.finances||[]).filter(inScope);
+    const subs = (st.subscriptions||[]).filter(inScope);
+    const cur = accounts.find(a=>a.id===finSelectedAccount);
+    const curBalance = cur ? ((st.accountBalances||{})[cur.id]||0) : 0;
     const monthEntries = entries.filter(e=>e.date.startsWith(thisMonth));
     const income = monthEntries.filter(e=>e.type==='income').reduce((a,e)=>a+e.amount,0);
     const expense = monthEntries.filter(e=>e.type==='expense').reduce((a,e)=>a+e.amount,0);
     const balance = income - expense;
     const budget = st.startBudget||0;
-    const subs = st.subscriptions||[];
     const subTotal = subs.reduce((a,x)=>a+(x.amount||0),0);
     const remaining = budget - subTotal;
+    const catMap = {};
+    monthEntries.filter(e=>e.type==='expense').forEach(e=>{ catMap[e.category||'Sonstiges']=(catMap[e.category||'Sonstiges']||0)+e.amount; });
+    const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+    const viewName = finSelectedAccount==='all' ? 'Gesamt' : (cur ? cur.name : 'Gesamt');
+    const ids = ['all', ...accounts.map(a=>a.id)];
     html(`
       <section class="view finances">
         <div class="hero">
           <h1>💰 Finanzen</h1>
-          <p class="muted">Bewusstsein statt Budget. Einfach tracken, Muster erkennen.</p>
+          <p class="muted">Gesamt oder einzelne Konten – du entscheidest, was du siehst.</p>
         </div>
+        <div class="account-switcher" id="accountSwitcher">
+          <div class="account-chips">
+            <button class="account-chip ${finSelectedAccount==='all'?'selected':''}" data-account="all">Gesamt</button>
+            ${accounts.map(a=>`<button class="account-chip ${finSelectedAccount===a.id?'selected':''}" data-account="${a.id}">${esc(a.icon||'🏦')} ${esc(a.name)}</button>`).join('')}
+            <button class="account-chip" id="addAccountBtn">＋ Konto</button>
+          </div>
+          <div class="account-nav">
+            <button class="icon-btn" id="accountPrev" title="Zurück">←</button>
+            <button class="icon-btn" id="accountNext" title="Weiter">→</button>
+          </div>
+        </div>
+        <div id="newAccountBox" class="card" style="display:none">
+          <div class="row">
+            <input id="newAccountName" type="text" placeholder="Name (z.B. Bargeld)" style="flex:1" />
+            <select id="newAccountIcon">
+              <option value="🏦">🏦 Konto</option>
+              <option value="💵">💵 Bargeld</option>
+              <option value="💳">💳 Karte</option>
+              <option value="🏠">🏠 Sparkonto</option>
+            </select>
+            <input id="newAccountBalance" type="number" step="0.01" placeholder="Startbetrag" style="width:110px" />
+            <button class="btn primary small" id="newAccountSave">Anlegen</button>
+          </div>
+        </div>
+        ${cur ? `<div class="card account-card">
+          <h3>${esc(cur.icon||'🏦')} ${esc(cur.name)}</h3>
+          <p class="muted small">Aktueller Stand: <strong>${curBalance.toFixed(2)} €</strong></p>
+          <div class="row">
+            <input id="editBalance" type="number" step="0.01" value="${curBalance}" style="flex:1" />
+            <button class="btn small" id="saveBalance">Stand setzen</button>
+            <button class="btn ghost small" id="delAccount">Löschen</button>
+          </div>
+        </div>` : ''}
         <div class="card">
-          <h3>Diesen Monat (${thisMonth})</h3>
+          <h3>${esc(viewName)} · ${thisMonth}</h3>
           <div class="weekly-grid">
             <div><strong style="color:var(--success)">+${income.toFixed(2)} €</strong><br/><span class="muted small">Einnahmen</span></div>
             <div><strong style="color:var(--danger)">-${expense.toFixed(2)} €</strong><br/><span class="muted small">Ausgaben</span></div>
             <div><strong style="color:${balance>=0?'var(--success)':'var(--danger)'}">${balance.toFixed(2)} €</strong><br/><span class="muted small">Saldo</span></div>
           </div>
         </div>
+        ${finSelectedAccount==='all' ? `
         <div class="card">
           <h3>💰 Startbudget</h3>
           <p class="muted small">Was steht dir im Monat zur Verfügung? Einmal eintragen – der Rest rechnet sich selbst.</p>
@@ -2635,7 +2680,7 @@
             <input id="startBudget" type="number" step="0.01" value="${budget||''}" placeholder="z.B. 1800" style="flex:1" />
             <button class="btn primary small" id="saveBudget">Speichern</button>
           </div>
-        </div>
+        </div>` : ''}
         <div class="card">
           <h3>🔁 Abos & monatliche Kosten</h3>
           <p class="muted small">Fixkosten, die jeden Monat kommen – sinnvoll sortiert.</p>
@@ -2663,12 +2708,20 @@
             </div>
           ` : '<p class="muted small" style="margin-top:8px">Noch keine Abos eingetragen.</p>'}
         </div>
+        ${cats.length ? `<div class="card">
+          <h3>📊 Kategorien (kontenübergreifend)</h3>
+          ${cats.map(([c,v])=>`<div class="cat-row"><span>${esc(c)}</span><div class="cat-bar"><div style="width:${Math.round(v/expense*100)}%"></div></div><strong>${v.toFixed(2)} €</strong></div>`).join('')}
+        </div>` : ''}
         <div class="card">
           <h3>Neuer Eintrag</h3>
           <div class="row">
             <select id="finType">
               <option value="expense">Ausgabe</option>
               <option value="income">Einnahme</option>
+            </select>
+            <select id="finAccount">
+              <option value="all">Gesamt (ohne Konto)</option>
+              ${accounts.map(a=>`<option value="${a.id}" ${finSelectedAccount===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}
             </select>
             <input id="finAmount" type="number" step="0.01" placeholder="Betrag (€)" style="flex:1" />
             <input id="finCategory" type="text" placeholder="Kategorie" style="flex:1" />
@@ -2677,7 +2730,7 @@
           </div>
         </div>
         <div class="card">
-          <h3>Letzte Einträge</h3>
+          <h3>Letzte Einträge (${esc(viewName)})</h3>
           <ul class="wins-list">
             ${entries.slice(-15).reverse().map(e=>`<li><span style="color:${e.type==='income'?'var(--success)':'var(--danger)'}">${e.type==='income'?'+':'-'}${e.amount.toFixed(2)} €</span> ${esc(e.category)} ${e.note?'· '+esc(e.note):''} <span class="muted small">${e.date}</span></li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
           </ul>
@@ -2688,6 +2741,57 @@
         </div>
       </section>
     `);
+    // account switching (click + swipe)
+    const switchTo = id => { finSelectedAccount = id; finances(); };
+    document.querySelectorAll('.account-chip[data-account]').forEach(b=> b.addEventListener('click', ()=> switchTo(b.dataset.account)));
+    document.getElementById('accountPrev')?.addEventListener('click', ()=>{
+      const i = ids.indexOf(finSelectedAccount); switchTo(ids[(i-1+ids.length)%ids.length]);
+    });
+    document.getElementById('accountNext')?.addEventListener('click', ()=>{
+      const i = ids.indexOf(finSelectedAccount); switchTo(ids[(i+1)%ids.length]);
+    });
+    let touchX = null;
+    const sw = document.getElementById('accountSwitcher');
+    if(sw){
+      sw.addEventListener('touchstart', e=>{ touchX = e.touches[0].clientX; }, {passive:true});
+      sw.addEventListener('touchend', e=>{
+        if(touchX===null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        if(Math.abs(dx)>60){ const i=ids.indexOf(finSelectedAccount); switchTo(ids[(i+(dx<0?1:-1)+ids.length)%ids.length]); }
+        touchX=null;
+      }, {passive:true});
+    }
+    document.getElementById('addAccountBtn')?.addEventListener('click', ()=>{
+      const box=document.getElementById('newAccountBox'); box.style.display = box.style.display==='none'?'block':'none';
+    });
+    document.getElementById('newAccountSave')?.addEventListener('click', ()=>{
+      const name=document.getElementById('newAccountName').value.trim();
+      const icon=document.getElementById('newAccountIcon').value;
+      const bal=parseFloat(document.getElementById('newAccountBalance').value)||0;
+      if(!name){ toast('⚠️'); return; }
+      const id='acc_'+Date.now();
+      Store.update(s=>{
+        if(!s.accounts) s.accounts=[];
+        s.accounts.push({id,name,icon});
+        if(!s.accountBalances) s.accountBalances={};
+        s.accountBalances[id]=bal;
+      });
+      finSelectedAccount=id;
+      AudioFX.success();
+      toast('🏦 Konto angelegt');
+      finances();
+    });
+    document.getElementById('saveBalance')?.addEventListener('click', ()=>{
+      const v=parseFloat(document.getElementById('editBalance').value);
+      if(isNaN(v)){ toast('⚠️'); return; }
+      Store.update(s=>{ if(!s.accountBalances) s.accountBalances={}; s.accountBalances[finSelectedAccount]=v; });
+      toast('💰 Stand gespeichert'); finances();
+    });
+    document.getElementById('delAccount')?.addEventListener('click', ()=>{
+      if(!confirm('Konto löschen? Einträge bleiben im Gesamt.')) return;
+      Store.update(s=>{ s.accounts=(s.accounts||[]).filter(a=>a.id!==finSelectedAccount); });
+      finSelectedAccount='all'; toast('🗑️'); finances();
+    });
     document.getElementById('saveBudget')?.addEventListener('click', ()=>{
       const v = parseFloat(document.getElementById('startBudget').value);
       if(isNaN(v) || v<0){ toast('⚠️'); return; }
@@ -2703,7 +2807,7 @@
       if(!name || isNaN(amount) || amount<=0){ toast('⚠️'); return; }
       Store.update(s=>{
         if(!s.subscriptions) s.subscriptions=[];
-        s.subscriptions.push({name, amount, category});
+        s.subscriptions.push({name, amount, category, accountId:finSelectedAccount==='all'?null:finSelectedAccount});
       });
       AudioFX.success();
       toast('🔁 Abos gespeichert');
@@ -2717,13 +2821,14 @@
     });
     document.getElementById('addFin')?.addEventListener('click', ()=>{
       const type = document.getElementById('finType').value;
+      const acc = document.getElementById('finAccount').value;
       const amount = parseFloat(document.getElementById('finAmount').value);
       const category = document.getElementById('finCategory').value.trim() || 'Sonstiges';
       const note = document.getElementById('finNote').value.trim();
       if(!amount || amount<=0){ toast('⚠️'); return; }
       Store.update(s=>{
         if(!s.finances) s.finances=[];
-        s.finances.push({date:today, type, amount, category, note});
+        s.finances.push({date:today, type, amount, category, note, accountId:acc==='all'?null:acc});
       });
       AudioFX.success();
       toast('💰 Eintrag gespeichert');

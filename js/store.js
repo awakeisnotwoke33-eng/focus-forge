@@ -19,7 +19,7 @@
     guideShown2: false,
     fromDaily: false,
     user: { name: '', emoji: '🦊', profile: 'overwhelmed', goal: '', phone: '', cueTime: '', waOptin: false, healthGoal: '', mindsetTopics: [], gatewayProgress: {} },
-    tasks: [], sessions: [], wins: [], distractions: [], gratitude: [], journal: [], shadow: [], alchemy: [], diaryAnswers: {}, selfTests: {}, shadowChat: [], sleepLog: [], hydration: [], movementLog: [], relationships: [], habits: [], finances: [], learning: [], creativity: [], goals: [], startBudget: 0, subscriptions: [],
+    tasks: [], sessions: [], wins: [], distractions: [], gratitude: [], journal: [], shadow: [], alchemy: [], diaryAnswers: {}, selfTests: {}, shadowChat: [], sleepLog: [], hydration: [], movementLog: [], relationships: [], habits: [], finances: [], learning: [], creativity: [], goals: [], startBudget: 0, subscriptions: [], accounts: [], accountBalances: {},
     streak: { current: 0, longest: 0, lastDate: null, freezesUsed: 0, freezeWeek: null, lastShieldDate: null },
     xp: 0, level: 1, badges: [],
     settings: { sound: false, ambient: 'none', notifications: false, pomodoroWork: 25, pomodoroBreak: 5, reducedMotion: false, waGroupLink: '', reminderTime: '', soundOptIn: false, contactEmail: 'brotjohn@proton.me', contactWhatsapp: '01738561859' }
