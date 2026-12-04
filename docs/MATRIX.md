@@ -2,6 +2,12 @@
 
 Stand: 2026-12-03. Alles Wesentliche in einem Atemzug.
 
+## Das Motto (beim Teilen sichtbar, in der App leise)
+**Was du anschaust, wächst.**
+**Je länger du es tust, desto mehr liegt der Fokus auf dir – und desto mehr verbessern sich die Bereiche drumherum.**
+
+Prokrastination war der Samen, nicht das Ziel. Das hier ist die eigentliche Botschaft. Kompound-Effekt von Aufmerksamkeit: Wiederholung → Identität → Spillover. Kein Versprechen an den User, sondern eine Beschreibung dessen, was passiert.
+
 ## Der Satz
 **Wir fassen das Werk nicht an. Wir bauen die Hülle drumherum.**
 
