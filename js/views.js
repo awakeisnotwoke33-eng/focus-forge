@@ -2786,6 +2786,10 @@
           <input id="visionUpload" type="file" accept="image/*" style="margin-top:10px" />
           ${st.visionImage ? `<div class="vision-preview"><img src="${esc(st.visionImage)}" alt="Deine Vision" /><button class="btn ghost small" id="visionRemove">Entfernen</button></div>` : ''}
         </div>
+        <div class="card vision-howto">
+          <p class="muted small">💡 Kein Bild parat? Bau dir ein <strong>physisches Visionboard</strong>, fotografier es und lad es hoch – dann ist es wirklich deins.</p>
+          <a href="https://www.youtube.com/watch?v=-Pe9PlQj62g" target="_blank" rel="noopener" class="btn ghost small" style="margin-top:8px">📺 So baust du eins (YT) ↗</a>
+        </div>
         <div class="card">
           <h3>✍️ Visionen zum Eintragen (statt Bild)</h3>
           <p class="muted small">Kein Bild nötig. Schreib auf, was du in 1 Jahr, 3 Jahren, 10 Jahren und fürs ganze Leben siehst – es bleibt statisch stehen.</p>
@@ -3023,38 +3027,51 @@
       'Was würde sich verändern, wenn du dieses Ziel loslässt?',
       'Welche kleine Sache könntest du heute tun, die morgen „auf Kurs" wahr macht?'
     ];
-    const q = questions[new Date().getDate() % questions.length];
+    const st = Store.get();
+    const targets = (st.goals||[]).map((g,i)=>({g,i})).filter(x=> x.g.status==='drift' || x.g.status==='changed');
+    if(!targets.length){ toast('Keine offenen Ziele zum Prüfen'); return; }
+    const rot = (st.reflectionCount||0) + new Date().getDate();
+    const q = questions[rot % questions.length];
+    let selected = targets[0].i;
     const overlay = document.createElement('div');
     overlay.className = 'modal-overlay';
     overlay.innerHTML = `
       <div class="guide-card ontrack-card">
-        <button class="guide-x" data-close aria-label="Schließen">✕</button>
+        <button class="guide-x" data-close aria-label="Abbrechen">✕</button>
         <div class="dm-eyebrow">EHR-LICHER CHECK</div>
         <div class="dm-icon">🪞</div>
         <h2>Bevor du bestätigst …</h2>
+        ${targets.length>1 ? `<p class="muted small">Welches Ziel meinst du?</p><div class="ontrack-goals">${targets.map((x,n)=>`<button class="ontrack-goal ${n===0?'selected':''}" data-goal="${x.i}">${esc(x.g.title)}</button>`).join('')}</div>` : `<p class="muted small">Ziel: <strong>${esc(targets[0].g.title)}</strong></p>`}
         <p class="ontrack-question">„${esc(q)}"</p>
         <textarea id="onTrackAnswer" rows="3" placeholder="Deine ehrliche Antwort (optional) …"></textarea>
         <div class="guide-choices">
           <button class="btn primary" id="onTrackConfirm">✓ Ja, auf Kurs</button>
           <button class="btn ghost" id="onTrackReview">Doch prüfen →</button>
         </div>
+        <p class="ontrack-note">Schließen speichert nichts – die Spur bleibt bestehen.</p>
         <div class="dm-sign">— dein Begleiter</div>
       </div>`;
     document.body.appendChild(overlay);
     const close = ()=> overlay.remove();
     overlay.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', close));
     overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
+    overlay.querySelectorAll('.ontrack-goal').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        selected = +b.dataset.goal;
+        overlay.querySelectorAll('.ontrack-goal').forEach(x=> x.classList.toggle('selected', x===b));
+      });
+    });
     document.getElementById('onTrackConfirm')?.addEventListener('click', ()=>{
       const answer = document.getElementById('onTrackAnswer').value.trim();
       Store.update(s=>{
+        s.reflectionCount = (s.reflectionCount||0)+1;
         if(!s.goals) s.goals=[];
-        s.goals.forEach(g=>{
-          if(g.status==='drift' || g.status==='changed'){
-            g.status='active';
-            g.checkIns = g.checkIns||[];
-            g.checkIns.push({date:todayKey(), status:'ontrack', reflection: answer || 'Auf Kurs bestätigt (ohne Antwort)'});
-          }
-        });
+        const g = s.goals[selected];
+        if(g){
+          g.status='active';
+          g.checkIns = g.checkIns||[];
+          g.checkIns.push({date:todayKey(), status:'ontrack', reflection: answer || 'Auf Kurs bestätigt (ohne Antwort)'});
+        }
       });
       close();
       AudioFX.success();

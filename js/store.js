@@ -7,6 +7,7 @@
     lastExportDate: null,
     lastDailyMessage: null,
     visionImage: null,
+    reflectionCount: 0,
     visions: { '1j':'', '3j':'', '10j':'', 'life':'' },
     installDismissed: false,
     appInstalled: false,
