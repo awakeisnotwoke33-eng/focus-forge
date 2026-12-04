@@ -15,6 +15,7 @@
     focusKillers: [],
     firstThing: '',
     firstGoalDecision: null,
+    guidanceSeenDays: [],
     guideShown1: false,
     guideShown2: false,
     fromDaily: false,

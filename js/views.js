@@ -95,6 +95,11 @@
     const filledV = visionKeys.filter(k=> (st.visions||{})[k]);
     const activeVisionKey = filledV.length ? filledV[new Date().getDate() % filledV.length] : null;
     const changedGoals = (st.goals||[]).filter(g=> g.status==='changed' || g.status==='drift');
+    // 3-day guidance: Begleitung, kein Tor
+    const start = st.firstUseDate ? new Date(st.firstUseDate) : new Date();
+    const guidanceDay = Math.min(3, Math.floor((Date.now()-start.getTime())/86400000)+1);
+    const seenDays = st.guidanceSeenDays||[];
+    const showGuidance = st.onboarded && guidanceDay<=3 && !seenDays.includes(guidanceDay);
     const profile = st.user.profile;
     const recommended = window.METHODS.filter(m=>m.bestFor.includes(profile)).slice(0,3);
     html(`
@@ -103,6 +108,23 @@
           <h1>${greeting()}${st.user.name? ', '+esc(st.user.name):''} ${esc(st.user.emoji)}</h1>
           <p class="muted">${esc(t('home.subtitle'))}</p>
         </div>
+
+        ${showGuidance ? (() => {
+          const G = {
+            1:{tag:'TAG 1 · ORIENTIERUNG', title:'Hier bist du. Mehr musst du heute nicht wissen.', body:'Dein nächster Schritt steht gleich darunter. Alles andere kann warten.', next:'Verstanden', view:null},
+            2:{tag:'TAG 2 · WARUM JOURNALING WIRKT', title:'Aufschreiben macht sichtbar, was war.', body:(st.journal||[]).length ? `Gestern hast du geschrieben: „${esc((st.journal||[]).slice(-1)[0].text||'').slice(0,90)}" – nicht zum Analysieren, sondern damit du es siehst.` : 'Du musst nichts analysieren. Ein Satz reicht – damit du siehst, was war.', next:'Zum Tagebuch', view:'diary'},
+            3:{tag:'TAG 3 · ROUTINE', title:'Routine ist kein Zwang. Sie ist Ruhe.', body:'Ein fester Ablauf nimmt dir Entscheidungen ab. Weniger Reibung, mehr Fokus – genau das ist das Start-Ritual.', next:'Start-Ritual ansehen', view:'habits'}
+          }[guidanceDay];
+          return `<div class="card guidance-card">
+            <div class="dm-eyebrow">${G.tag} · ${guidanceDay}/3</div>
+            <h3>${esc(G.title)}</h3>
+            <p class="muted small">${G.body}</p>
+            <div class="row" style="margin-top:10px">
+              <button class="btn primary small" id="guidanceOk">${esc(G.next)}</button>
+              <button class="btn ghost small" id="guidanceMap">Sieh dich um →</button>
+            </div>
+          </div>`;
+        })() : ''}
 
         <div class="card one-thing">
           <div class="one-thing-label" data-i18n="home.oneThing">Dein nächster Schritt</div>
@@ -281,6 +303,12 @@
     document.getElementById('homeMarkDone')?.addEventListener('click', ()=>{ if(one){ markTaskDone(one.id); } });
     document.getElementById('homeAddTask')?.addEventListener('click', ()=>{ App.navigate('tasks'); });
     document.getElementById('cueStartBtn')?.addEventListener('click', ()=>{ AudioFX.click(); Store.set('_pendingFocus', { method:'fivemin', taskId: null, duration:5 }); App.navigate('focus'); });
+    document.getElementById('guidanceOk')?.addEventListener('click', ()=>{
+      const view = {1:null, 2:'diary', 3:'habits'}[guidanceDay];
+      Store.update(s=>{ if(!s.guidanceSeenDays) s.guidanceSeenDays=[]; if(!s.guidanceSeenDays.includes(guidanceDay)) s.guidanceSeenDays.push(guidanceDay); });
+      if(view) App.navigate(view); else home();
+    });
+    document.getElementById('guidanceMap')?.addEventListener('click', ()=>{ App.navigate('map'); });
     document.getElementById('visionOnTrack')?.addEventListener('click', ()=>{ showOnTrackReflection(); });
     // daily quote rotation
     const quotes = (Store.get('lang')==='en') ? [
