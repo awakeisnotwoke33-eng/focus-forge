@@ -2610,6 +2610,10 @@
     const income = monthEntries.filter(e=>e.type==='income').reduce((a,e)=>a+e.amount,0);
     const expense = monthEntries.filter(e=>e.type==='expense').reduce((a,e)=>a+e.amount,0);
     const balance = income - expense;
+    const budget = st.startBudget||0;
+    const subs = st.subscriptions||[];
+    const subTotal = subs.reduce((a,x)=>a+(x.amount||0),0);
+    const remaining = budget - subTotal;
     html(`
       <section class="view finances">
         <div class="hero">
@@ -2623,6 +2627,41 @@
             <div><strong style="color:var(--danger)">-${expense.toFixed(2)} €</strong><br/><span class="muted small">Ausgaben</span></div>
             <div><strong style="color:${balance>=0?'var(--success)':'var(--danger)'}">${balance.toFixed(2)} €</strong><br/><span class="muted small">Saldo</span></div>
           </div>
+        </div>
+        <div class="card">
+          <h3>💰 Startbudget</h3>
+          <p class="muted small">Was steht dir im Monat zur Verfügung? Einmal eintragen – der Rest rechnet sich selbst.</p>
+          <div class="row" style="margin-top:8px">
+            <input id="startBudget" type="number" step="0.01" value="${budget||''}" placeholder="z.B. 1800" style="flex:1" />
+            <button class="btn primary small" id="saveBudget">Speichern</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔁 Abos & monatliche Kosten</h3>
+          <p class="muted small">Fixkosten, die jeden Monat kommen – sinnvoll sortiert.</p>
+          <div class="row" style="margin-top:8px">
+            <input id="subName" type="text" placeholder="Was?" style="flex:1" />
+            <input id="subAmount" type="number" step="0.01" placeholder="€/Monat" style="width:110px" />
+            <select id="subCat">
+              <option value="wohnen">Wohnen</option>
+              <option value="strom">Strom</option>
+              <option value="handy">Handy/Internet</option>
+              <option value="streaming">Streaming</option>
+              <option value="fitness">Fitness</option>
+              <option value="versicherung">Versicherung</option>
+              <option value="sonstiges">Sonstiges</option>
+            </select>
+            <button class="btn primary small" id="addSub">+</button>
+          </div>
+          ${subs.length ? `
+            <ul class="wins-list" style="margin-top:12px">
+              ${subs.map((x,i)=>`<li><span class="tag">${esc(x.category)}</span> ${esc(x.name)} <strong>${x.amount.toFixed(2)} €</strong> <button class="icon-btn" data-delsub="${i}" title="Entfernen">🗑️</button></li>`).join('')}
+            </ul>
+            <div class="weekly-grid" style="margin-top:12px">
+              <div><strong>${subTotal.toFixed(2)} €</strong><br/><span class="muted small">Fixkosten/Monat</span></div>
+              <div><strong style="color:${remaining>=0?'var(--success)':'var(--danger)'}">${remaining.toFixed(2)} €</strong><br/><span class="muted small">Übrig vom Budget</span></div>
+            </div>
+          ` : '<p class="muted small" style="margin-top:8px">Noch keine Abos eingetragen.</p>'}
         </div>
         <div class="card">
           <h3>Neuer Eintrag</h3>
@@ -2649,6 +2688,33 @@
         </div>
       </section>
     `);
+    document.getElementById('saveBudget')?.addEventListener('click', ()=>{
+      const v = parseFloat(document.getElementById('startBudget').value);
+      if(isNaN(v) || v<0){ toast('⚠️'); return; }
+      Store.update(s=>{ s.startBudget = v; });
+      AudioFX.success();
+      toast('💰 Startbudget gespeichert');
+      finances();
+    });
+    document.getElementById('addSub')?.addEventListener('click', ()=>{
+      const name = document.getElementById('subName').value.trim();
+      const amount = parseFloat(document.getElementById('subAmount').value);
+      const category = document.getElementById('subCat').value;
+      if(!name || isNaN(amount) || amount<=0){ toast('⚠️'); return; }
+      Store.update(s=>{
+        if(!s.subscriptions) s.subscriptions=[];
+        s.subscriptions.push({name, amount, category});
+      });
+      AudioFX.success();
+      toast('🔁 Abos gespeichert');
+      finances();
+    });
+    document.querySelectorAll('[data-delsub]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        Store.update(s=>{ s.subscriptions.splice(+b.dataset.delsub,1); });
+        finances();
+      });
+    });
     document.getElementById('addFin')?.addEventListener('click', ()=>{
       const type = document.getElementById('finType').value;
       const amount = parseFloat(document.getElementById('finAmount').value);
@@ -3064,6 +3130,36 @@
     `);
   }
   window.showFullGuide = showFullGuide;
+
+  // ---------- Homescreen guide (plain language, all platforms) ----------
+  function showHomescreenGuide(){
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay';
+    overlay.innerHTML = `
+      <div class="guide-card homescreen-card">
+        <button class="guide-x" data-close aria-label="Schließen">✕</button>
+        <div class="dm-eyebrow">FOCUSFORGE AUF DEINEN HOMESCREEN</div>
+        <div class="dm-icon">📱</div>
+        <h2>Dann ist sie mit einem Tap da.</h2>
+        <p class="muted small">Wähle einfach dein Gerät und folge den Schritten. Dauert 20 Sekunden.</p>
+        <div class="hs-steps">
+          <p><strong>Apple – Safari:</strong> Unten auf das Teilen-Symbol tippen (□ mit Pfeil nach oben). Dann „Zum Home-Bildschirm" wählen. Fertig – das Icon liegt jetzt neben deinen Apps.</p>
+          <p><strong>Apple – Google Chrome:</strong> Unten rechts auf „⋮" tippen. Dann „Zum Home-Bildschirm" antippen und bestätigen.</p>
+          <p><strong>Android – Samsung Browser:</strong> Auf das Menü (☰ oder ⋮) tippen. „Zum Startbildschirm hinzufügen" wählen. Fertig.</p>
+          <p><strong>Android – Google Chrome:</strong> Oben rechts auf „⋮" tippen. Dann „Zum Startbildschirm hinzufügen" ( heißt manchmal auch „App installieren") antippen.</p>
+          <p><strong>Windows – Edge:</strong> Oben rechts auf „…" klicken. Dann „Apps" → „Diese Website als App installieren" klicken.</p>
+          <p><strong>Windows – Google Chrome:</strong> Oben rechts auf „⋮" klicken. Dann „Speichern und teilen" → „Als App installieren" klicken.</p>
+          <p><strong>Linux – Terminal (für Fortgeschrittene):</strong> Die App läuft auch ohne Installation. Wenn du sie trotzdem als Desktop-App willst, installiere Chromium und nutze dort denselben Weg wie bei Chrome: Menü → „Als App installieren".</p>
+        </div>
+        <p class="muted small" style="margin-top:10px">Keine Sorge – nichts davon kostet Geld und die App funktioniert auch ohne.</p>
+        <button class="btn primary" data-close style="margin-top:14px">Alles klar</button>
+        <div class="dm-sign">— dein Begleiter</div>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', ()=> overlay.remove()));
+    overlay.addEventListener('click', e=>{ if(e.target===overlay) overlay.remove(); });
+  }
+  window.showHomescreenGuide = showHomescreenGuide;
 
   // ---------- First-run quest: 3 focus killers → 1 thing → goal? → vision ----------
   function showStartQuest(){

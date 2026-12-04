@@ -167,6 +167,7 @@
     const consent = localStorage.getItem('ff_cookie_consent');
     const banner = document.getElementById('cookieBanner');
     if(!consent && banner){ banner.style.display='flex'; }
+    document.getElementById('cookieHomescreen')?.addEventListener('click', ()=>{ if(typeof window.showHomescreenGuide==='function') window.showHomescreenGuide(); });
     document.getElementById('cookieAccept')?.addEventListener('click', ()=>{ localStorage.setItem('ff_cookie_consent','accepted'); banner.style.display='none'; toast('✅'); });
     document.getElementById('cookieDecline')?.addEventListener('click', ()=>{ localStorage.setItem('ff_cookie_consent','declined'); banner.style.display='none'; toast('Hinweis: Daten werden nicht gespeichert.'); });
     // initial

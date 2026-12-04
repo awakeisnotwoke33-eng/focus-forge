@@ -212,6 +212,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .ontrack-goal{background:var(--bg2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer}
 .ontrack-goal.selected{background:var(--accent);color:#0b0d1a;border-color:var(--accent);font-weight:700}
 .ontrack-note{font-size:10px;color:var(--muted);margin-top:10px;font-style:italic}
+.homescreen-card{max-height:88vh;overflow-y:auto;text-align:left}
+.homescreen-card h2,.homescreen-card .dm-eyebrow,.homescreen-card .dm-icon,.homescreen-card .dm-sign,.homescreen-card>.btn{text-align:center}
+.hs-steps p{font-size:12px;line-height:1.6;color:var(--muted);margin-bottom:10px;padding:8px 10px;background:var(--bg2);border-radius:8px}
+.hs-steps strong{color:var(--fg)}
 .quest-card{max-height:88vh;overflow-y:auto}
 .quest-card .quest-killer{width:100%}
 .quest-actions{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
