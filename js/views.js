@@ -511,7 +511,15 @@
               <select id="focusTask">
                 <option value="">—</option>
                 ${tasks.map(t=>`<option value="${t.id}" ${t.id===focusTaskId?'selected':''}>${esc(t.title)}</option>`).join('')}
+                <option value="__new">＋ Neues Ziel</option>
               </select>
+              <div id="newTaskBox" style="display:none;margin-top:8px">
+                <div class="row">
+                  <input id="newTaskTitle" type="text" placeholder="Was willst du jetzt angehen?" style="flex:1" />
+                  <button class="btn small" id="newTaskSave">Anlegen</button>
+                </div>
+                <p class="field-hint">Sprunghaft? Gut. Das hier wird dein One Thing für diese Session – nicht für immer.</p>
+              </div>
               <p class="field-hint">${t('hint.task')}</p>
             </div>
             <div class="field">
@@ -593,6 +601,29 @@
       focusTotal = m.dur*60; focusRemaining = focusTotal; updateTimerUI();
       document.querySelectorAll('.dur-preset').forEach(x=> x.classList.toggle('selected', +x.dataset.dur===m.dur));
     };
+    // inline: new task straight from the focus session
+    document.getElementById('focusTask').onchange = (e)=>{
+      const box = document.getElementById('newTaskBox');
+      if(box) box.style.display = e.target.value==='__new' ? 'block' : 'none';
+    };
+    document.getElementById('newTaskSave')?.addEventListener('click', ()=>{
+      const title = document.getElementById('newTaskTitle').value.trim();
+      if(!title){ toast('⚠️'); return; }
+      const id = Date.now();
+      Store.update(s=>{
+        if(!s.tasks) s.tasks=[];
+        s.tasks.unshift({id, title, nextAction:'3 Atemzüge, dann los', priority:'med', tag:'Session', done:false, createdAt:id, breakdown:[]});
+      });
+      const sel = document.getElementById('focusTask');
+      const opt = document.createElement('option');
+      opt.value = String(id); opt.textContent = title; opt.selected = true;
+      sel.insertBefore(opt, sel.querySelector('option[value="__new"]'));
+      sel.value = String(id);
+      focusTaskId = id;
+      document.getElementById('newTaskBox').style.display='none';
+      AudioFX.success();
+      toast('✅ Neues Ziel für diese Session');
+    });
     document.getElementById('focusDur').onchange = (e)=>{
       const v = Math.max(1, Math.min(120, +e.target.value||5));
       e.target.value = v; focusTotal = v*60; if(!focusRunning){ focusRemaining = focusTotal; updateTimerUI(); }
@@ -640,7 +671,8 @@
   function startFocusSession(){
     if(focusRunning) return;
     focusMethod = document.getElementById('focusMethod').value;
-    focusTaskId = document.getElementById('focusTask').value || null;
+    const selTask = document.getElementById('focusTask').value;
+    focusTaskId = (selTask && selTask!=='__new') ? selTask : null;
     const dur = +document.getElementById('focusDur').value || 5;
     focusTotal = dur*60;
     if(focusRemaining<=0 || focusRemaining>focusTotal) focusRemaining = focusTotal;
