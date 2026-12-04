@@ -1,5 +1,7 @@
 # FocusForge ⚡
 
+**Live:** https://focusforge-app.github.io/ · **Kurzlink:** https://v.gd/focusforge
+
 Besiege Prokrastination – bewusst und unterbewusst. Eine zweisprachige (DE/EN), offline-fähige Web-App mit 18 wissenschaftlich fundierten Methoden.
 
 ## Features
