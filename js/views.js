@@ -3018,7 +3018,7 @@
     const questions = [
       'Woher weißt du, dass du noch auf Kurs bist – nicht nur, dass du es dir wünschst?',
       'Was hast du in den letzten 7 Tagen konkret dafür getan?',
-      'Welches deiner Ziele trägt dich gerade wirklich – und welches nur noch aus Gewohnheit?',
+      'Trägt dich dieses Ziel gerade wirklich – oder nur noch aus Gewohnheit?',
       'Wenn du ehrlich bist: Würdest du dieses Ziel heute wieder wählen?',
       'Was wäre das kleinste Zeichen, dass du gerade *nicht* auf Kurs bist?',
       'Wer oder was zieht dich gerade am stärksten vom Ziel weg?',
@@ -3028,8 +3028,11 @@
       'Welche kleine Sache könntest du heute tun, die morgen „auf Kurs" wahr macht?'
     ];
     const st = Store.get();
-    const targets = (st.goals||[]).map((g,i)=>({g,i})).filter(x=> x.g.status==='drift' || x.g.status==='changed');
-    if(!targets.length){ toast('Keine offenen Ziele zum Prüfen'); return; }
+    const allTargets = (st.goals||[]).map((g,i)=>({g,i})).filter(x=> x.g.status==='drift' || x.g.status==='changed');
+    if(!allTargets.length){ toast('Keine offenen Ziele zum Prüfen'); return; }
+    // Changed goals first (stronger signal), then most recent – max 3 to avoid a chip wall
+    allTargets.sort((a,b)=> (a.g.status==='changed'?0:1)-(b.g.status==='changed'?0:1) || String(b.g.created||'').localeCompare(String(a.g.created||'')));
+    const targets = allTargets.slice(0,3);
     const rot = (st.reflectionCount||0) + new Date().getDate();
     const q = questions[rot % questions.length];
     let selected = targets[0].i;
