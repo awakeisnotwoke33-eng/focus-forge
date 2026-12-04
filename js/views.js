@@ -2709,7 +2709,7 @@
           ` : '<p class="muted small" style="margin-top:8px">Noch keine Abos eingetragen.</p>'}
         </div>
         ${cats.length ? `<div class="card">
-          <h3>📊 Kategorien (kontenübergreifend)</h3>
+          <h3>📊 Kategorien ${finSelectedAccount==='all'?'kontenübergreifend':'in '+esc(viewName)}</h3>
           ${cats.map(([c,v])=>`<div class="cat-row"><span>${esc(c)}</span><div class="cat-bar"><div style="width:${Math.round(v/expense*100)}%"></div></div><strong>${v.toFixed(2)} €</strong></div>`).join('')}
         </div>` : ''}
         <div class="card">
@@ -2732,7 +2732,7 @@
         <div class="card">
           <h3>Letzte Einträge (${esc(viewName)})</h3>
           <ul class="wins-list">
-            ${entries.slice(-15).reverse().map(e=>`<li><span style="color:${e.type==='income'?'var(--success)':'var(--danger)'}">${e.type==='income'?'+':'-'}${e.amount.toFixed(2)} €</span> ${esc(e.category)} ${e.note?'· '+esc(e.note):''} <span class="muted small">${e.date}</span></li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
+            ${entries.slice(-15).reverse().map(e=>`<li><span style="color:${e.type==='income'?'var(--success)':'var(--danger)'}">${e.type==='income'?'+':'-'}${e.amount.toFixed(2)} €</span> ${esc(e.category)} ${e.note?'· '+esc(e.note):''} ${e.accountId && !accounts.some(a=>a.id===e.accountId) && e.accountLabel?'· <em class="muted small">(ehem. '+esc(e.accountLabel)+')</em>':''} <span class="muted small">${e.date}</span></li>`).join('') || '<li class="muted">Noch keine Einträge.</li>'}
           </ul>
         </div>
         <div class="card">
@@ -2828,10 +2828,15 @@
       if(!amount || amount<=0){ toast('⚠️'); return; }
       Store.update(s=>{
         if(!s.finances) s.finances=[];
-        s.finances.push({date:today, type, amount, category, note, accountId:acc==='all'?null:acc});
+        const account = acc==='all' ? null : (s.accounts||[]).find(a=>a.id===acc);
+        s.finances.push({date:today, type, amount, category, note, accountId:account?account.id:null, accountLabel:account?account.name:null});
+        if(account){
+          if(!s.accountBalances) s.accountBalances={};
+          s.accountBalances[account.id] = (s.accountBalances[account.id]||0) + (type==='income'?amount:-amount);
+        }
       });
       AudioFX.success();
-      toast('💰 Eintrag gespeichert');
+      toast(acc==='all' ? '💰 Eintrag gespeichert' : '💰 Eintrag gespeichert · Kontostand angepasst');
       finances();
     });
   }
