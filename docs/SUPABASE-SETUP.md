@@ -43,7 +43,11 @@ create policy "Eigene Daten schreiben"
 
 create policy "Eigene Daten aktualisieren"
   on ff_state for update using (auth.uid() = user_id);
+
+grant all on ff_state to authenticated;
 ```
+
+⚠️ Die letzte Zeile (GRANT) ist wichtig – ohne sie bekommt der eingeloggte User **403**.
 
 Das heißt auf Deutsch: **Jeder sieht nur seine eigenen Daten.** Sonst nichts.
 
