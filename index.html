@@ -29,19 +29,18 @@
       <span class="brand-name">FocusForge</span>
     </div>
     <nav class="nav" id="nav">
-      <button data-view="home" class="nav-btn active" title="Home">🏠<span class="nav-label" data-i18n="nav.home">Home</span></button>
-      <button data-view="mindset" class="nav-btn" title="Mindset">🌱<span class="nav-label">Mindset</span></button>
-      <button data-view="focus" class="nav-btn" title="Fokus">🎯<span class="nav-label" data-i18n="nav.focus">Fokus</span></button>
-      <button data-view="tasks" class="nav-btn" title="Aufgaben">✅<span class="nav-label" data-i18n="nav.tasks">Aufgaben</span></button>
-      <button data-view="diary" class="nav-btn" title="Tagebuch">📓<span class="nav-label">Tagebuch</span></button>
-      <button data-view="health" class="nav-btn" id="healthNavBtn" title="Gesundheit" style="display:none">💚<span class="nav-label">Gesundheit</span></button>
-      <button data-view="insights" class="nav-btn" title="Insights">📊<span class="nav-label" data-i18n="nav.insights">Insights</span></button>
+      <button id="journeyBtn" class="journey-nav" title="Deine Reise">
+        <span id="journeyLabel">🌱 2/6 · Fokus</span>
+        <span class="journey-nav-bar"><i id="journeyNavFill"></i></span>
+      </button>
     </nav>
     <div class="topbar-right">
       <div class="streak-pill" id="streakPill">🔥 <span id="streakNum">0</span></div>
       <div class="dropdown" id="menuDropdown">
         <button id="menuToggle" class="icon-btn" aria-label="Menü">☰</button>
         <div class="dropdown-menu" id="dropdownMenu" style="display:none">
+          <div class="dd-context" id="ddContext">Du bist hier: …</div>
+          <button data-view="map" class="dropdown-item dd-total">🗺️ Gesamt</button>
           <div class="dd-group">Fokus & Alltag</div>
           <button data-view="methods" class="dropdown-item" data-i18n="nav.methods">🧰 Methoden</button>
           <button data-view="habits" class="dropdown-item">✅ Habits</button>

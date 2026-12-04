@@ -24,23 +24,51 @@
     return true;
   }
   window.isUnlocked = isUnlocked;
+
+  // ---- Journey: progress in the top bar, context in the dropdown ----
+  const JOURNEY = [
+    {view:'mindset', label:'Mindset', icon:'🌱'},
+    {view:'focus', label:'Fokus', icon:'🎯'},
+    {view:'tasks', label:'Aufgaben', icon:'✅'},
+    {view:'diary', label:'Tagebuch', icon:'📓'},
+    {view:'health', label:'Gesundheit', icon:'💚'},
+    {view:'insights', label:'Insights', icon:'📊'}
+  ];
+  function journeyIndex(view){
+    const i = JOURNEY.findIndex(s=>s.view===view);
+    if(i>=0) return i;
+    if(view==='home' || view==='onboarding' || view==='map') return -1;
+    // auxiliary views belong to the closest journey step
+    if(['methods'].includes(view)) return 1;
+    if(['habits','finances','learning','creativity'].includes(view)) return 2;
+    if(['selftests','shadow','alchemy','gateway'].includes(view)) return 0;
+    if(['relationships','goals'].includes(view)) return 3;
+    return -1;
+  }
+  function updateJourneyBar(view){
+    const label = document.getElementById('journeyLabel');
+    const fill = document.getElementById('journeyNavFill');
+    const idx = journeyIndex(view);
+    const step = idx>=0 ? JOURNEY[idx] : null;
+    if(label) label.textContent = step ? `${step.icon} ${idx+1}/${JOURNEY.length} · ${step.label}` : '🏠 Start · Deine Reise';
+    if(fill) fill.style.width = (idx>=0 ? ((idx+1)/JOURNEY.length*100) : 0)+'%';
+    const ctx = document.getElementById('ddContext');
+    if(ctx){
+      if(!step) ctx.textContent = 'Du bist am Start. Deine Reise beginnt bei Mindset.';
+      else {
+        const next = JOURNEY[idx+1];
+        const before = idx>0 ? JOURNEY[idx-1].label : 'Start';
+        ctx.textContent = `Du bist bei: ${step.label}${next?' · Weiter: '+next.label:''} · Vorher: ${before}`;
+      }
+    }
+  }
+  window.updateJourneyBar = updateJourneyBar;
   function navigate(view){
     currentView = view;
     const st = Store.get();
     const locked = !st.onboarded;
-    // feature-level lock
-    // (mindset now always unlocked - Großpunkt 2 is primary)
-    document.querySelectorAll('.nav-btn').forEach(b=> {
-      b.classList.toggle('active', b.dataset.view===view);
-      b.disabled = locked;
-      b.style.opacity = locked ? '0.35' : '1';
-      b.style.pointerEvents = locked ? 'none' : 'auto';
-      b.style.filter = locked ? 'grayscale(1)' : 'none';
-      b.title = '';
-    });
-    const healthBtn = document.getElementById('healthNavBtn');
-    if(healthBtn){ healthBtn.style.display = (!locked && isHealthUnlocked()) ? '' : 'none'; }
     if(typeof updateInstallUI === 'function') updateInstallUI();
+    if(typeof updateJourneyBar === 'function') updateJourneyBar(view);
     document.querySelectorAll('.dropdown-item[data-view]').forEach(b=> {
       b.classList.toggle('active', b.dataset.view===view);
     });
@@ -108,8 +136,8 @@
     applyI18n();
     updateTopbar();
     updateInstallUI();
-    // nav
-    document.querySelectorAll('.nav-btn').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); navigate(b.dataset.view); }));
+    // journey pill -> Gesamt/Reise
+    document.getElementById('journeyBtn')?.addEventListener('click', ()=>{ AudioFX.click(); navigate('map'); });
     // dropdown menu
     const toggle = document.getElementById('menuToggle');
     const menu = document.getElementById('dropdownMenu');

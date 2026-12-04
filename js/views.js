@@ -3241,6 +3241,64 @@
   }
   window.showFullGuide = showFullGuide;
 
+  // ---------- Gesamt / Journey map ----------
+  function map(){
+    const st = Store.get();
+    const journey = [
+      {v:'mindset', i:'🌱', n:'Mindset', d:'Dankbarkeit, Schattenarbeit, Alchemie'},
+      {v:'focus', i:'🎯', n:'Fokus', d:'Session starten, Methoden, Parkplatz'},
+      {v:'tasks', i:'✅', n:'Aufgaben', d:'Dein One Thing, nächster Schritt'},
+      {v:'diary', i:'📓', n:'Tagebuch', d:'Kalender, Fragen, Reflexion'},
+      {v:'health', i:'💚', n:'Gesundheit', d:'Schlaf, Hydration, Bewegung, Ziele'},
+      {v:'insights', i:'📊', n:'Insights', d:'Pattern Report, Gewohnheits-Stärke'}
+    ];
+    const groups = [
+      {t:'Fokus & Alltag', items:[['methods','🧰','Methoden'],['habits','✅','Habits'],['finances','💰','Finanzen'],['learning','📚','Lernen'],['creativity','🎨','Kreativität']]},
+      {t:'Innenwelt', items:[['selftests','📋','Selbsttests'],['shadow','🌑','Schattenarbeit'],['alchemy','⚗️','Wahre Alchemie'],['gateway','🌀','Gateway']]},
+      {t:'Verbindung & Sinn', items:[['relationships','🤝','Beziehungen'],['goals','🎯','Ziele & Vision']]},
+      {t:'App', items:[['settings','⚙️','Einstellungen'],['mindset','🌱','Mindset'],['home','🏠','Home']]}
+    ];
+    const cur = currentViewName();
+    function currentViewName(){
+      const h1 = document.querySelector('main h1')?.textContent||'';
+      return h1;
+    }
+    const unlockedHealth = typeof window.isHealthUnlocked==='function' ? window.isHealthUnlocked() : true;
+    html(`
+      <section class="view map">
+        <div class="hero">
+          <h1>🗺️ Gesamt</h1>
+          <p class="muted">Alle Bereiche auf einen Blick – und wo du gerade stehst.</p>
+        </div>
+        <div class="card">
+          <h3>Deine Reise</h3>
+          <div class="map-journey">
+            ${journey.map((s,i)=>{
+              const locked = s.v==='health' && !unlockedHealth;
+              return `<button class="map-step ${locked?'locked':''}" data-view="${s.v}" ${locked?'disabled':''}>
+                <div class="ms-num">${i+1}</div>
+                <div class="ms-icon">${s.i}</div>
+                <div><strong>${esc(s.n)}</strong><span class="muted small">${locked?'Freischaltung nach 3 Dankbarkeiten, 3 Sessions & Gesundheitsziel':esc(s.d)}</span></div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+        ${groups.map(g=>`<div class="card">
+          <h3>${esc(g.t)}</h3>
+          <div class="map-grid">
+            ${g.items.map(([v,i,n])=>`<button class="map-tile" data-view="${v}"><span>${i}</span>${esc(n)}</button>`).join('')}
+          </div>
+        </div>`).join('')}
+        <div class="card">
+          <p class="muted small">Breite bleibt erreichbar. Die Reise bleibt der Weg.</p>
+        </div>
+      </section>
+    `);
+    document.querySelectorAll('.map [data-view]').forEach(b=>{
+      if(b.disabled) return;
+      b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.view); });
+    });
+  }
   // ---------- Homescreen guide (plain language, all platforms) ----------
   function showHomescreenGuide(){
     const overlay = document.createElement('div');
@@ -3525,7 +3583,7 @@
 
   window.showMoodModal = showMoodModal;
   // ---------- exports ----------
-  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals };
+  window.Views = { onboarding, home, methods, tasks, focus, insights, settings, mindset, diary, health, gateway, shadow, alchemy, selftests, relationships, habits, finances, learning, creativity, goals, map };
 
   // helpers
   function toast(msg){

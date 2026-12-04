@@ -26,10 +26,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--fg);line-height:1.
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:18px}
 .brand-mark{font-size:22px}
 .nav{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
-.nav-btn{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 10px;border-radius:12px;cursor:pointer;font-size:20px;font-weight:500;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:48px}
-.nav-btn .nav-label{display:none;font-size:10px;font-weight:600;line-height:1}
-.nav-btn.active .nav-label,.nav-btn:hover .nav-label{display:block}
-.nav-btn.active{color:var(--accent);background:var(--card2)}
+.journey-nav{background:var(--card2);border:1px solid var(--border);border-radius:999px;color:var(--fg);padding:7px 14px;cursor:pointer;font-family:var(--font);display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:140px;transition:all .2s}
+.journey-nav:hover{border-color:var(--accent)}
+#journeyLabel{font-size:12px;font-weight:600;white-space:nowrap}
+.journey-nav-bar{width:100%;height:4px;background:var(--bg2);border-radius:999px;overflow:hidden}
+.journey-nav-bar i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
 .nav-btn:hover{color:var(--fg);background:var(--card)}
 .nav-btn.active{color:var(--fg);background:var(--card2);border-color:var(--border)}
 .topbar-right{display:flex;align-items:center;gap:10px}
@@ -40,6 +41,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--fg);line-height:1.
 .dropdown-item{display:block;width:100%;background:transparent;border:none;color:var(--fg);padding:10px 14px;text-align:left;cursor:pointer;font-size:13px;font-family:var(--font)}
 .dropdown-item:hover{background:var(--card2)}
 .dropdown-item.active{background:var(--card2);color:var(--accent);font-weight:700}
+.dd-context{font-size:10px;color:var(--accent);line-height:1.5;padding:10px 14px;background:var(--card2);border-radius:8px;margin:6px 8px 8px}
+.dd-total{color:var(--accent);font-weight:700}
 .dd-group{font-size:9px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);padding:10px 14px 4px;font-weight:700;border-top:1px solid var(--border)}
 .dd-group:first-child{border-top:none;padding-top:8px}
 .dropdown-menu hr{border:none;border-top:1px solid var(--border);margin:4px 0}
@@ -230,6 +233,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .session-vision span{font-size:11px;color:var(--muted);font-style:italic}
 .session-vision-text{background:var(--bg2);border:1px solid var(--accent2);border-radius:var(--radius-sm);padding:10px;margin-bottom:10px;text-align:center;display:flex;flex-direction:column;gap:4px;font-size:12px}
 .sv-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);font-weight:700}
+/* Gesamt / Journey map */
+.map-journey{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.map-step{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;text-align:left;cursor:pointer;color:var(--fg);font-family:var(--font)}
+.map-step:hover{border-color:var(--accent)}
+.map-step.locked{opacity:.45;cursor:not-allowed}
+.ms-num{font-family:var(--display);font-size:11px;color:var(--muted);width:16px;flex-shrink:0}
+.ms-icon{font-size:20px}
+.map-step strong{display:block;font-size:13px}
+.map-step .muted.small{display:block;font-size:10px;margin-top:2px}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.map-tile{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px;cursor:pointer;color:var(--fg);font-family:var(--font);font-size:12px;display:flex;align-items:center;gap:6px}
+.map-tile:hover{border-color:var(--accent)}
+.map-tile span{font-size:16px}
 /* Finances: accounts */
 .account-switcher{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
 .account-chips{display:flex;gap:6px;flex-wrap:wrap}
