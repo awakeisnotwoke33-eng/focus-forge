@@ -2659,7 +2659,7 @@
             </ul>
             <div class="weekly-grid" style="margin-top:12px">
               <div><strong>${subTotal.toFixed(2)} €</strong><br/><span class="muted small">Fixkosten/Monat</span></div>
-              <div><strong style="color:${remaining>=0?'var(--success)':'var(--danger)'}">${remaining.toFixed(2)} €</strong><br/><span class="muted small">Übrig vom Budget</span></div>
+              <div><strong style="color:${remaining>=0?'var(--success)':'var(--danger)'}">${remaining.toFixed(2)} €</strong><br/><span class="muted small">Nach Fixkosten</span></div>
             </div>
           ` : '<p class="muted small" style="margin-top:8px">Noch keine Abos eingetragen.</p>'}
         </div>
@@ -3143,13 +3143,10 @@
         <h2>Dann ist sie mit einem Tap da.</h2>
         <p class="muted small">Wähle einfach dein Gerät und folge den Schritten. Dauert 20 Sekunden.</p>
         <div class="hs-steps">
-          <p><strong>Apple – Safari:</strong> Unten auf das Teilen-Symbol tippen (□ mit Pfeil nach oben). Dann „Zum Home-Bildschirm" wählen. Fertig – das Icon liegt jetzt neben deinen Apps.</p>
-          <p><strong>Apple – Google Chrome:</strong> Unten rechts auf „⋮" tippen. Dann „Zum Home-Bildschirm" antippen und bestätigen.</p>
-          <p><strong>Android – Samsung Browser:</strong> Auf das Menü (☰ oder ⋮) tippen. „Zum Startbildschirm hinzufügen" wählen. Fertig.</p>
-          <p><strong>Android – Google Chrome:</strong> Oben rechts auf „⋮" tippen. Dann „Zum Startbildschirm hinzufügen" ( heißt manchmal auch „App installieren") antippen.</p>
-          <p><strong>Windows – Edge:</strong> Oben rechts auf „…" klicken. Dann „Apps" → „Diese Website als App installieren" klicken.</p>
-          <p><strong>Windows – Google Chrome:</strong> Oben rechts auf „⋮" klicken. Dann „Speichern und teilen" → „Als App installieren" klicken.</p>
-          <p><strong>Linux – Terminal (für Fortgeschrittene):</strong> Die App läuft auch ohne Installation. Wenn du sie trotzdem als Desktop-App willst, installiere Chromium und nutze dort denselben Weg wie bei Chrome: Menü → „Als App installieren".</p>
+          <p><strong>Apple:</strong> Safari → Teilen-Symbol (□↑) → „Zum Home-Bildschirm". Chrome → „⋮" → „Zum Home-Bildschirm".</p>
+          <p><strong>Android:</strong> Chrome oder Samsung Browser → Menü (⋮) → „Zum Startbildschirm".</p>
+          <p><strong>Windows:</strong> Edge → „…" → „Als App installieren". Chrome → „⋮" → „Als App installieren".</p>
+          <p><strong>Linux:</strong> Chromium → „⋮" → „Als App installieren". Oder einfach im Browser nutzen – geht auch.</p>
         </div>
         <p class="muted small" style="margin-top:10px">Keine Sorge – nichts davon kostet Geld und die App funktioniert auch ohne.</p>
         <button class="btn primary" data-close style="margin-top:14px">Alles klar</button>
