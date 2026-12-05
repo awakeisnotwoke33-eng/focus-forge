@@ -73,7 +73,6 @@
       b.classList.toggle('active', b.dataset.view===view);
     });
     if(locked && view!=='onboarding'){ view='onboarding'; currentView=view; }
-    if(!locked && view==='health' && !isHealthUnlocked()){ view='home'; currentView=view; toast('💚 Gesundheit wird nach 3 Dankbarkeiten, 3 Sessions und einem Gesundheitsziel freigeschaltet.'); }
     const fn = window.Views[view];
     if(fn){ try { fn(); } catch(e){ console.error(e); const m=document.getElementById('main'); if(m) m.innerHTML = '<div class="card"><h2>⚠️ Fehler</h2><p class="muted">'+String(e.message||e)+'</p><button class="btn primary" onclick="location.reload()">Neu laden</button></div>'; } }
     // (focus timer cleanup handled in views.js)

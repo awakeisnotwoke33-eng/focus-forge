@@ -192,27 +192,52 @@
         ${(() => {
           const gCount = (st.gratitude||[]).length;
           const sCount = (st.sessions||[]).length;
-          const hGoal = !!st.user.healthGoal;
+          const healthDone = (st.sleepLog||[]).length + (st.hydration||[]).length + (st.movementLog||[]).length > 0;
           const steps = [
-            {n:1, label:'3 Dankbarkeiten', done: gCount>=3, progress: Math.min(gCount,3), total:3},
-            {n:2, label:'3 Fokus-Sessions', done: sCount>=3, progress: Math.min(sCount,3), total:3},
-            {n:3, label:'Gesundheitsziel wählen', done: hGoal, progress: hGoal?1:0, total:1}
+            {n:1, v:'mindset', i:'🌱', label:'Dankbarkeit', done:gCount>=3, progress:Math.min(gCount,3), total:3},
+            {n:2, v:'focus', i:'🎯', label:'Fokus', done:sCount>=3, progress:Math.min(sCount,3), total:3},
+            {n:3, v:'tasks', i:'✅', label:'Eine Aufgabe', done:(st.tasks||[]).length>=1, progress:Math.min((st.tasks||[]).length,1), total:1},
+            {n:4, v:'diary', i:'📓', label:'Tagebuch', done:(st.journal||[]).length>=1, progress:Math.min((st.journal||[]).length,1), total:1},
+            {n:5, v:'health', i:'💚', label:'Gesundheit', done:healthDone, progress:healthDone?1:0, total:1},
+            {n:6, v:'insights', i:'📊', label:'Sehen (Insights)', done:sCount>=5, progress:Math.min(sCount,5), total:5}
           ];
-          const allDone = steps.every(s=>s.done);
+          const doneCount = steps.filter(s=>s.done).length;
           return `<div class="card journey-card">
-            <h3>🧭 Deine Reise</h3>
+            <div style="display:flex;justify-content:space-between;align-items:center"><h3>🧭 Deine Reise</h3><span class="muted small">${doneCount} von ${steps.length}</span></div>
             <div class="journey-steps">
               ${steps.map(s=>`
-                <div class="journey-step ${s.done?'done':''}">
+                <button class="journey-step ${s.done?'done':''}" data-journey="${s.v}">
                   <div class="js-num">${s.done?'✅':s.n}</div>
+                  <div class="js-icon">${s.i}</div>
                   <div class="js-info">
                     <div class="js-label">${esc(s.label)}</div>
                     <div class="js-bar"><div class="js-fill" style="width:${(s.progress/s.total*100)}%"></div></div>
                   </div>
-                </div>
+                </button>
               `).join('')}
             </div>
-            ${allDone ? '<p class="muted small" style="margin-top:8px">🎉 Reise abgeschlossen – Gesundheit freigeschaltet!</p>' : '<p class="muted small" style="margin-top:8px">Schritt für Schritt. Ein winziger Schritt zählt.</p>'}
+            <p class="muted small" style="margin-top:8px">Schritt für Schritt. Ein winziger Schritt zählt.</p>
+          </div>`;
+        })()}
+
+        ${(() => {
+          const goals = st.goals||[];
+          const main = goals.find(g=>g.main) || goals[0];
+          const side = goals.filter(g=>g!==main).slice(0,3);
+          return `<div class="card goal-snapshot">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <h3>🎯 Meine Ziele</h3>
+              <button class="btn ghost small" id="goalSnapshotMenu">⋯</button>
+            </div>
+            ${main ? `<div class="snap-main"><span class="tag">HAUPTZIEL</span><strong>${esc(main.title)}</strong></div>` : `<p class="muted small">Noch kein Hauptziel. Eins reicht – den Rest macht der Tag.</p>`}
+            ${side.length ? `<div class="snap-sides">${side.map(g=>`<span class="snap-side">${esc(g.title)}</span>`).join('')}</div>` : ''}
+            <div id="goalSnapTools" style="display:none;margin-top:10px">
+              <div class="row">
+                <input id="snapSideInput" type="text" placeholder="Sidequest (max 3)" style="flex:1" />
+                <button class="btn small" id="snapSideSave">+</button>
+              </div>
+              <button class="btn ghost small" id="snapEdit" style="margin-top:8px">Hauptziel ändern →</button>
+            </div>
           </div>`;
         })()}
 
@@ -294,6 +319,25 @@
       </section>
     `);
     // handlers
+    document.querySelectorAll('[data-journey]').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.journey); }));
+    document.getElementById('goalSnapshotMenu')?.addEventListener('click', ()=>{
+      const box = document.getElementById('goalSnapTools');
+      box.style.display = box.style.display==='none'?'block':'none';
+    });
+    document.getElementById('snapEdit')?.addEventListener('click', ()=>{ App.navigate('goals'); });
+    document.getElementById('snapSideSave')?.addEventListener('click', ()=>{
+      const title = document.getElementById('snapSideInput').value.trim();
+      if(!title){ toast('⚠️'); return; }
+      const goalsNow = Store.get().goals||[];
+      if(goalsNow.filter(g=>!g.main).length>=3){ toast('⚠️ Max 3 Sidequests'); return; }
+      Store.update(s=>{
+        if(!s.goals) s.goals=[];
+        s.goals.push({id:Date.now(), title, vision:'Sidequest', category:'sinn', targetDate:'', status:'active', created:todayKey(), checkIns:[], history:[], main:false});
+      });
+      AudioFX.success();
+      toast('🎯 Sidequest angelegt');
+      home();
+    });
     const startFocus = (methodId, task) => {
       Store.set('_pendingFocus', { method: methodId, taskId: task?task.id:null, duration: window.methodById(methodId).dur });
       App.navigate('focus');
@@ -3073,6 +3117,7 @@
               <button class="btn small" data-check="${gi}" data-val="ontrack">✓ On track</button>
               <button class="btn ghost small" data-check="${gi}" data-val="drift">~ Ins Stocken</button>
               <button class="btn ghost small" data-check="${gi}" data-val="changed">↻ Ziel geändert</button>
+              <button class="btn ghost small ${g.main?'main-goal':''}" data-main="${gi}" title="Hauptziel">${g.main?'◆ Hauptziel':'◇ Hauptziel'}</button>
               <button class="btn ghost small ${g.priority?'prioritized':''}" data-priority="${gi}" title="Priorisieren">${g.priority?'★ Priorisiert':'☆ Priorisieren'}</button>
               <button class="btn ghost small" data-obsolete="${gi}" title="Als obsolet markieren">${g.status==='obsolete'?'↺ Aktivieren':'⊘ Obsolet'}</button>
               <button class="icon-btn" data-delgoal="${gi}" title="Löschen">🗑️</button>
@@ -3172,6 +3217,18 @@
         if(!confirm('Ziel löschen?')) return;
         Store.update(s=>{ s.goals.splice(+b.dataset.delgoal,1); });
         toast('🗑️');
+        goals();
+      });
+    });
+    document.querySelectorAll('[data-main]').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        const gi = +b.dataset.main;
+        Store.update(s=>{
+          s.goals.forEach(g=>{ g.main=false; });
+          const g = s.goals[gi]; if(g) g.main=true;
+        });
+        AudioFX.success();
+        toast('◆ Hauptziel gesetzt');
         goals();
       });
     });
@@ -3381,7 +3438,6 @@
       const h1 = document.querySelector('main h1')?.textContent||'';
       return h1;
     }
-    const unlockedHealth = typeof window.isHealthUnlocked==='function' ? window.isHealthUnlocked() : true;
     html(`
       <section class="view map">
         <div class="hero">
@@ -3391,14 +3447,13 @@
         <div class="card">
           <h3>Deine Reise</h3>
           <div class="map-journey">
-            ${journey.map((s,i)=>{
-              const locked = s.v==='health' && !unlockedHealth;
-              return `<button class="map-step ${locked?'locked':''}" data-view="${s.v}" ${locked?'disabled':''}>
+            ${journey.map((s,i)=>`
+              <button class="map-step" data-view="${s.v}">
                 <div class="ms-num">${i+1}</div>
                 <div class="ms-icon">${s.i}</div>
-                <div><strong>${esc(s.n)}</strong><span class="muted small">${locked?'Freischaltung nach 3 Dankbarkeiten, 3 Sessions & Gesundheitsziel':esc(s.d)}</span></div>
-              </button>`;
-            }).join('')}
+                <div><strong>${esc(s.n)}</strong><span class="muted small">${esc(s.d)}</span></div>
+              </button>
+            `).join('')}
           </div>
         </div>
         ${groups.map(g=>`<div class="card">
@@ -3510,7 +3565,11 @@
     });
     document.getElementById('questGoalYes')?.addEventListener('click', ()=>{
       const thing = (document.getElementById('questThing')?.value||'').trim();
-      if(thing) Store.update(s=>{ s.goals.push({id:Date.now(), title:thing, vision:'Aus deinem ersten Schritt', category:'sinn', targetDate:'', status:'active', created:todayKey(), checkIns:[], history:[]}); });
+      if(thing) Store.update(s=>{
+        if(!s.goals) s.goals=[];
+        s.goals.forEach(g=>{ g.main=false; });
+        s.goals.push({id:Date.now(), title:thing, vision:'Aus deinem ersten Schritt', category:'sinn', targetDate:'', status:'active', created:todayKey(), checkIns:[], history:[], main:true});
+      });
       document.getElementById('questStep3').style.display='block';
       document.getElementById('questNext').style.display='none';
       toast('🎯 Als erstes Ziel gespeichert');
