@@ -1012,6 +1012,7 @@
             <select id="setLang">
               <option value="de" ${st.lang==='de'?'selected':''}>Deutsch</option>
               <option value="en" ${st.lang==='en'?'selected':''}>English</option>
+              <option value="es" ${st.lang==='es'?'selected':''}>Español</option>
             </select>
           </div>
           <div class="setting-row">

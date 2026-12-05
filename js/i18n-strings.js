@@ -1,7 +1,6 @@
-// i18n-strings.js – Prep für eine 3. Sprache.
-// Enthält Übersetzungen für Strings, die bisher hardcoded in den Views standen.
+// i18n-strings.js – Ergänzende Übersetzungen für hardcoded Strings in den Views.
+// Fester Satz: DE / EN / ES. Weitere Sprachen bewusst offen (keine Laufzeit-Maschine).
 // DE bleibt unverändert (t() gibt den deutschen Key zurück).
-// Für Spanisch später: 'es' füllen + <option value="es">Español</option> in #setLang ergänzen.
 window.I18N_STRINGS = {
   de: {},
   en: {
@@ -179,5 +178,96 @@ window.I18N_STRINGS = {
     'Keine Zensur.':'No censorship.','Kein Handy.':'No phone.','Keine Bewertung.':'No judgement.',
     'So funktioniert':'This is how','kostenlos auf YouTube':'free on YouTube'
   },
-  es: {}
+  es: {
+    // ---- Home / Navegación ----
+    'Deine Reise':'Tu viaje','Ein winziger Schritt zählt.':'Un paso diminuto cuenta.',
+    'Gateway Experience entdecken':'Descubrir la Gateway Experience','Zum Gateway':'A Gateway',
+    'Schattenarbeit':'Trabajo de sombra','Zur Schattenarbeit':'Al trabajo de sombra',
+    'Wahre Alchemie':'Alquimia verdadera','Zur Alchemie':'A la alquimia',
+    'Beziehungen':'Relaciones','Zu Beziehungen':'A relaciones',
+    'Habit Tracker':'Rastreador de hábitos','Zum Tracker':'Al rastreador',
+    'Finanzen':'Finanzas','Zu Finanzen':'A finanzas',
+    'Lernen':'Aprender','Zum Lernen':'A aprender',
+    'Kreativität':'Creatividad','Zur Kreativität':'A creatividad',
+    'Schritt für Schritt.':'Paso a paso.',
+    // ---- Insights ----
+    'Pattern Report (Daten zu Einsicht)':'Informe de patrones (de datos a insight)',
+    'Letzte Sessions':'Últimas sesiones','Pattern Report':'Informe de patrones',
+    'Peak-Tag':'Día pico','Peak-Stunde':'Hora pico','Beste Methode':'Mejor método',
+    'Stimmung':'Ánimo','Gesamt':'Total','Diese Muster werden genauer, je mehr Daten du sammelst. Weiter so!':'Estos patrones se afinan cuanto más datos reúnes. ¡Sigue así!',
+    'Noch zu wenig Daten. Nach 3+ Sessions erscheint hier dein Pattern Report.':'Aún hay pocos datos. Tras 3+ sesiones aparecerá tu informe de patrones.',
+    // ---- Mindset ----
+    'Impuls des Tages':'Impulso del día','Dankbarkeits-Journal (heute)':'Diario de gratitud (hoy)',
+    'Identidad':'Identidad','Letzte Einträge':'Últimas entradas','Weiter das Mindset entwickeln':'Sigue desarrollando tu mentalidad',
+    'Welche Stärke hast du heute genutzt?':'¿Qué fortaleza usaste hoy?',
+    'Selbsttests (Selbsterkenntnis)':'Autotests (autoconocimiento)','Zu den Selbsttests':'A los autotests',
+    'Themen speichern':'Guardar temas','Gespeichert. Morgen ein neuer Eintrag.':'Guardado. Mañana una entrada nueva.',
+    '3 Dinge, die heute gut gelaufen sind:':'3 cosas que salieron bien hoy:',
+    'Du bist jemand, der anfängt und dankbar ist.':'Eres alguien que empieza y agradece.',
+    'Basierend auf deiner Auswahl schlagen wir dir passende Methoden und Selbsttests vor.':'Según tu elección te sugerimos métodos y autotests adecuados.',
+    'Was beschäftigt dich am meisten? Wähle die Themen, die für dich relevant sind. (Multiple-Choice)':'¿Qué te preocupa más? Elige los temas relevantes para ti. (Opción múltiple)',
+    // ---- Diary ----
+    "Heutige Fragen (3 von 50)":'Preguntas de hoy (3 de 50)',
+    'Drei zufällige Fragen für heute. Antworten werden gespeichert.':'Tres preguntas aleatorias para hoy. Las respuestas se guardan.',
+    'Heutiger Eintrag':'Entrada de hoy','Antworten speichern':'Guardar respuestas',
+    'Keine Einträge an diesem Tag.':'No hay entradas este día.',
+    'Tagebuch: Dankbarkeit, Wins, Sessions und freie Gedanken an einem Ort.':'Diario: gratitud, logros, sesiones y pensamientos libres en un lugar.',
+    // ---- Health ----
+    'Dein Gesundheitsziel':'Tu objetivo de salud','Schlaf-Tracker':'Rastreador de sueño',
+    'Hydration-Tracker':'Rastreador de hidratación','Bewegungs-Reminder':'Recordatorio de movimiento',
+    'Gesundheits-Journey':'Viaje de salud','Logge deinen Schlaf. Muster erkennen, Qualität verbessern.':'Registra tu sueño. Detecta patrones, mejora la calidad.',
+    'Schlafenszeit':'Hora de dormir','Aufwachzeit':'Hora de despertar','Schlafqualität (1-5)':'Calidad del sueño (1-5)',
+    'Durchschnitt':'Promedio','Ziel: 2 Liter pro Tag. Tippe auf + für jedes Glas (250ml).':'Objetivo: 2 litros al día. Pulsa + por cada vaso (250 ml).',
+    'Gläser (250ml)':'Vasos (250 ml)','Mikro-Bewegungen alle 60 Minuten. Hake ab, was du heute gemacht hast.':'Micro-movimientos cada 60 min. Marca lo que hiciste hoy.',
+    'Bewegung ist keine Strafe – sie ist ein Geschenk an deinen Körper.':'El movimiento no es un castigo – es un regalo para tu cuerpo.',
+    'Hake ab, was du heute gemacht hast. (Lokal gespeichert, keine Bewertung.)':'Marca lo que hiciste hoy. (Guardado localmente, sin juicio.)',
+    // ---- Gateway ----
+    'Alle Waves & Sessions (komplett)':'Todas las olas y sesiones (completas)',
+    'Alle Waves & Tracks (Klick für Beschreibung)':'Todas las olas y pistas (clic para la descripción)',
+    'Fortschritt':'Progreso','Alle Waves abgeschlossen!':'¡Todas las olas completadas!',
+    'Was ist die Gateway Experience?':'¿Qué es la Gateway Experience?',
+    'Die Parallele zu Magie':'El paralelismo con la magia','Das kindliche Bewusstsein':'La conciencia infantil',
+    'Tipps für den Einstieg':'Consejos para empezar','Verbindung zu FocusForge':'Conexión con FocusForge',
+    // ---- Shadow / Alchemy ----
+    'Was ist der Schatten?':'¿Qué es la sombra?','Der Schatten enthält Gold':'La sombra contiene oro',
+    'Schatten vs. Spirituelles Bypassing':'Sombra vs. bypass espiritual',
+    'Techniken der Schattenarbeit':'Técnicas del trabajo de sombra','Der Prozess: 4 Schritte':'El proceso: 4 pasos',
+    'Schatten-Journal (heute)':'Diario de sombra (hoy)','Schatten-Dialog':'Diálogo con la sombra',
+    'Frage deinen Schatten...':'Pregunta a tu sombra...','Chat leeren':'Vaciar chat','Senden':'Enviar',
+    'Die 4 Stufen der Alchemie':'Las 4 etapas de la alquimia',
+    'Transmutations-Übung':'Ejercicio de transmutación','Die Alchemie des Alltags':'La alquimia cotidiana',
+    'Transmutation loggen':'Registrar transmutación','Letzte Transmutationen':'Últimas transmutaciones',
+    // ---- Self-tests ----
+    'Verfügbare Tests':'Tests disponibles','Auswerten':'Evaluar','Nochmal':'Otra vez',
+    'Zurück zur Übersicht':'Volver al resumen','Keine medizinische Beratung':'No es asesoramiento médico',
+    'Wichtiger Hinweis':'Aviso importante','Ergebnis':'Resultado','von':'de','Punkten':'puntos',
+    // ---- Relationships ----
+    'Soziale Batterie':'Batería social','Beziehungs-Journal (heute)':'Diario de relaciones (hoy)',
+    'Kommunikations-Übungen':'Ejercicios de comunicación',
+    // ---- Habits ----
+    'Neue Gewohnheit':'Nuevo hábito','Letzte 7 Tage':'Últimos 7 días',
+    'Täglich':'Diario','Werktags':'Laborables','Wöchentlich':'Semanal',
+    // ---- Finances ----
+    'Finanzen':'Finanzas','Startbudget':'Presupuesto inicial','Abos & monatliche Kosten':'Suscripciones y costes mensuales',
+    'Neuer Eintrag':'Nueva entrada','Einnahmen':'Ingresos','Ausgaben':'Gastos','Saldo':'Saldo',
+    'Nach Fixkosten':'Tras gastos fijos','Finanz-Bewusstsein':'Conciencia financiera',
+    // ---- Goals / Guidance ----
+    'Dein Fokus beim Bauen':'Tu enfoque al construir','Meine Ziele':'Mis objetivos','HAUPTZIEL':'OBJETIVO PRINCIPAL',
+    'Hauptziel ändern':'Cambiar objetivo principal','Sidequest (max 3)':'Misión secundaria (máx. 3)',
+    'Hauptziel':'Objetivo principal','Sidequest':'Misión secundaria',
+    'WILLKOMMEN BEI FOCUSFORGE':'BIENVENIDO A FOCUSFORGE','Schön, dass du da bist.':'Qué bien que estés aquí.',
+    'Hier ist eine Empfehlung, wie du startest – oder sieh dich einfach um.':'Aquí tienes una sugerencia para empezar – o simplemente mira alrededor.',
+    '5 Min. starten':'Empezar 5 min','Ich seh mich um':'Voy a mirar alrededor','Schließen':'Cerrar',
+    'Verstanden':'Entendido','Sieh dich um':'Mira alrededor','Zum Tagebuch':'Al diario',
+    'Dankbarkeit':'Gratitud','Eine Aufgabe':'Una tarea','Tagebuch':'Diario','Gesundheit':'Salud','Sehen (Insights)':'Ver (análisis)',
+    'Deine Longtime-Vision':'Tu visión a largo plazo','Noch auf Kurs? Schau hin, was du festgelegt hast.':'¿Sigues en rumbo? Mira lo que escribiste.',
+    'Ja, auf Kurs':'Sí, en rumbo','Prüfen':'Revisar','Visionen schreiben':'Escribir visiones',
+    'EHR-LICHER CHECK':'COMPROBACIÓN HONESTA','Bevor du bestätigst …':'Antes de confirmar…',
+    'Deine ehrliche Antwort (optional) …':'Tu respuesta honesta (opcional)…','Doch prüfen':'Revisar mejor',
+    // ---- Common ----
+    'Mehr als ein Tagebuch':'Más que un diario','Speichern':'Guardar','Zurück':'Volver','Löschen':'Eliminar',
+    'Anlegen':'Crear','Kategorie':'Categoría','Notiz':'Nota','Betrag (€)':'Importe (€)',
+    'Frei erkunden':'Explorar libremente','Eigene Ziele':'Tus propios objetivos',
+    'So baust du eins (YT)':'Cómo hacer uno (YT)','Entfernen':'Quitar','Aufgabe':'Tarea'
+  }
 };
