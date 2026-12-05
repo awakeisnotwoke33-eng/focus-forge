@@ -2,7 +2,7 @@
 window.I18N = {
   de: {
     'nav.home':'Home','nav.methods':'Methoden','nav.tasks':'Aufgaben','nav.focus':'Fokus','nav.insights':'Insights','nav.settings':'Einstellungen',
-    'common.save':'Speichern','common.cancel':'Abbrechen','common.delete':'Löschen','common.edit':'Bearbeiten','common.add':'Hinzufügen','common.close':'Schließen','common.yes':'Ja','common.no':'Nein','common.back':'Zurück','common.next':'Weiter','common.start':'Start','common.stop':'Stopp','common.pause':'Pause','common.resume':'Fortsetzen','common.done':'Fertig','common.skip':'Überspringen',
+    'common.save':'Speichern','common.cancel':'Abbrechen','common.delete':'Löschen','common.edit':'Bearbeiten','common.add':'Hinzufügen','common.close':'Schließen','common.yes':'Ja','common.no':'Nein','common.back':'Zurück','common.next':'Weiter','common.start':'Start','common.stop':'Stopp','common.pause':'Pause','common.resume':'Fortsetzen','common.done':'Fertig','common.skip':'Überspringen','common.running':'Timer läuft',
     'home.greeting.morning':'Guten Morgen','home.greeting.afternoon':'Guten Tag','home.greeting.evening':'Guten Abend','home.greeting.night':'Gute Nacht',
     'home.subtitle':'Was ist heute dein EIN Ding?',
     'home.oneThing':'Dein nächster Schritt',
@@ -52,7 +52,7 @@ window.I18N = {
   },
   en: {
     'nav.home':'Home','nav.methods':'Methods','nav.tasks':'Tasks','nav.focus':'Focus','nav.insights':'Insights','nav.settings':'Settings',
-    'common.save':'Save','common.cancel':'Cancel','common.delete':'Delete','common.edit':'Edit','common.add':'Add','common.close':'Close','common.yes':'Yes','common.no':'No','common.back':'Back','common.next':'Next','common.start':'Start','common.stop':'Stop','common.pause':'Pause','common.resume':'Resume','common.done':'Done','common.skip':'Skip',
+    'common.save':'Save','common.cancel':'Cancel','common.delete':'Delete','common.edit':'Edit','common.add':'Add','common.close':'Close','common.yes':'Yes','common.no':'No','common.back':'Back','common.next':'Next','common.start':'Start','common.stop':'Stop','common.pause':'Pause','common.resume':'Resume','common.done':'Done','common.skip':'Skip','common.running':'Timer running',
     'home.greeting.morning':'Good morning','home.greeting.afternoon':'Good afternoon','home.greeting.evening':'Good evening','home.greeting.night':'Good night',
     'home.subtitle':'What is your ONE thing today?',
     'home.oneThing':'Your next step','home.oneThing.empty':'No task yet. Start small – add one.',
