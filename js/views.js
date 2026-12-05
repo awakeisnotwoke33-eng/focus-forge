@@ -319,7 +319,12 @@
       </section>
     `);
     // handlers
-    document.querySelectorAll('[data-journey]').forEach(b=> b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.journey); }));
+    document.querySelectorAll('[data-journey]').forEach(b=> b.addEventListener('click', ()=>{
+      AudioFX.click();
+      const v = b.dataset.journey;
+      App.navigate(v);
+      if(v==='mindset') setTimeout(()=> document.getElementById('gratitudeAnchor')?.scrollIntoView({behavior:'smooth', block:'start'}), 80);
+    }));
     document.getElementById('goalSnapshotMenu')?.addEventListener('click', ()=>{
       const box = document.getElementById('goalSnapTools');
       box.style.display = box.style.display==='none'?'block':'none';
@@ -1147,7 +1152,7 @@
           <h3>Impuls des Tages</h3>
           <p class="muted" style="font-style:italic">„${esc(prompt)}"</p>
         </div>
-        <div class="card">
+        <div class="card" id="gratitudeAnchor">
           <h3>Dankbarkeits-Journal (heute)</h3>
           ${todayEntry ? `
             <ul class="wins-list">${todayEntry.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
@@ -1259,7 +1264,11 @@
       mindset(); // re-render -> bridges expand immediately
     });
     document.querySelectorAll('.bridge-tool').forEach(b=>{
-      b.addEventListener('click', ()=>{ AudioFX.click(); App.navigate(b.dataset.view); });
+      b.addEventListener('click', ()=>{
+        AudioFX.click();
+        App.navigate(b.dataset.view);
+        if(b.textContent.includes('Dankbarkeits-Journal')) setTimeout(()=> document.getElementById('gratitudeAnchor')?.scrollIntoView({behavior:'smooth', block:'start'}), 80);
+      });
     });
   }
 
