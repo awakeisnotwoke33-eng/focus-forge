@@ -3415,9 +3415,12 @@
             <button class="btn ghost" id="accSignIn">Ich hab schon einen</button>
           </div>
           <div id="accCard" style="display:none" class="access-reveal">
-            <strong>Das ist dein Zugang – einmalig sichtbar:</strong>
+            <strong>✅ Zugang angelegt – einmalig sichtbar:</strong>
             <p id="accCardText"></p>
-            <button class="btn small" id="accCopy">Kopieren</button>
+            <div class="row">
+              <button class="btn small" id="accCopy">Kopieren</button>
+              <button class="btn primary small" id="accDone">Fertig, aufgeschrieben</button>
+            </div>
             <p class="muted small">Danach nicht mehr sichtbar. Aufschreiben!</p>
           </div>
         `}
@@ -3425,7 +3428,11 @@
         <div class="dm-sign">— dein Begleiter</div>
       </div>`;
     document.body.appendChild(overlay);
-    const close = ()=> overlay.remove();
+    const close = ()=>{
+      overlay.remove();
+      const m = document.getElementById('dropdownMenu');
+      if(m) m.style.display='none';
+    };
     overlay.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', close));
     overlay.addEventListener('click', e=>{ if(e.target===overlay) close(); });
     const values = ()=> [document.getElementById('accEmail')?.value.trim(), document.getElementById('accPass')?.value||''];
@@ -3440,7 +3447,12 @@
       if(!email || pass.length<8){ toast('⚠️ E-Mail + Passwort (min. 8 Zeichen)'); return; }
       try {
         const r = await sync.signUp(email, pass);
-        if(r.immediate){ reveal(email, pass); Store.update(s=>{ s.accessEmail=email; }); toast('🔑 Zugang angelegt'); }
+        if(r.immediate){
+          reveal(email, pass);
+          Store.update(s=>{ s.accessEmail=email; });
+          toast('🔑 Zugang angelegt');
+          setTimeout(()=> document.getElementById('accCard')?.scrollIntoView({behavior:'smooth', block:'center'}), 60);
+        }
         else toast('⚠️ Bestätigung erforderlich – Auto-Confirm in Supabase anschalten');
       } catch(e){ toast('⚠️ '+e.message); }
     });
@@ -3465,10 +3477,12 @@
       close(); toast('Abgemeldet'); home();
     });
     document.getElementById('accCopy')?.addEventListener('click', ()=>{
-      const t = document.getElementById('accCardText').textContent;
-      if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=> toast('📋 Kopiert'));
-      else toast(t);
+      const text = document.getElementById('accCardText').textContent;
+      const finish = (msg)=>{ toast(msg); close(); home(); };
+      if(navigator.clipboard) navigator.clipboard.writeText(text).then(()=> finish('📋 Kopiert – du bist angemeldet')).catch(()=> finish('📋 Bitte manuell kopieren – du bist angemeldet'));
+      else finish('📋 Kopiert – du bist angemeldet');
     });
+    document.getElementById('accDone')?.addEventListener('click', ()=>{ close(); home(); toast('🔑 Angemeldet'); });
   }
   window.showAccessModal = showAccessModal;
 
