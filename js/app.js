@@ -160,6 +160,18 @@
         });
       });
     }
+    // accordion groups in dropdown (one open at a time)
+    if(menu) menu.querySelectorAll('.dd-group').forEach(g=>{
+      g.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const key = g.dataset.group;
+        const items = menu.querySelector('.dd-items[data-items="'+key+'"]');
+        const willOpen = !items.classList.contains('open');
+        menu.querySelectorAll('.dd-items').forEach(x=> x.classList.remove('open'));
+        menu.querySelectorAll('.dd-group').forEach(x=>{ x.classList.remove('open'); const c=x.querySelector('.dd-chevron'); if(c) c.textContent='▸'; });
+        if(willOpen){ items.classList.add('open'); g.classList.add('open'); const c=g.querySelector('.dd-chevron'); if(c) c.textContent='▾'; }
+      });
+    });
     // PWA install prompt
     window.addEventListener('beforeinstallprompt', (e)=>{
       e.preventDefault();
