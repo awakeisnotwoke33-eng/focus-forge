@@ -1157,8 +1157,15 @@
           <h3>Dankbarkeits-Journal (heute)</h3>
           ${todayEntry ? `
             <ul class="wins-list">${todayEntry.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
-            ${todayEntry.release?`<p class="muted small" style="margin-top:6px">💬 Losgeworden: „${esc(todayEntry.release)}"</p>`:''}
+            ${(todayEntry.releases||(todayEntry.release?[todayEntry.release]:[])).map(r=>`<p class="muted small" style="margin-top:6px">💬 Losgeworden: „${esc(r)}"</p>`).join('')}
             <p class="muted small">Gespeichert. Morgen ein neuer Eintrag.</p>
+            <button class="add-thought-btn" id="addThoughtBtn">＋ Noch einen Gedanken ergänzen</button>
+            <div id="addThoughtBox" style="display:none;margin-top:8px">
+              <div class="row">
+                <input id="addThoughtInput" type="text" placeholder="Was geht dir noch durch den Kopf?" style="flex:1" />
+                <button class="btn small" id="addThoughtSave">＋</button>
+              </div>
+            </div>
           ` : `
             <p class="muted small">3 Dinge, die heute gut gelaufen sind:</p>
             <input id="g1" type="text" placeholder="1." />
@@ -1262,6 +1269,24 @@
       toast('💙 Gespeichert');
       mindset();
     };
+    document.getElementById('addThoughtBtn')?.addEventListener('click', ()=>{
+      const box = document.getElementById('addThoughtBox');
+      box.style.display = box.style.display==='none'?'block':'none';
+      if(box.style.display==='block') document.getElementById('addThoughtInput')?.focus();
+    });
+    document.getElementById('addThoughtSave')?.addEventListener('click', ()=>{
+      const text = (document.getElementById('addThoughtInput')?.value||'').trim();
+      if(!text){ toast('⚠️'); return; }
+      Store.update(s=>{
+        const g = (s.gratitude||[]).find(x=>x.date===today);
+        if(!g) return;
+        g.releases = g.releases || (g.release ? [g.release] : []);
+        g.releases.push(text);
+      });
+      AudioFX.success();
+      toast('💙 Gedanke abgelegt');
+      mindset();
+    });
     document.getElementById('saveGratitude')?.addEventListener('click', ()=> saveGratitudeWithRelease());
     document.getElementById('gratitudeNothing')?.addEventListener('click', ()=> saveGratitudeWithRelease(''));
     document.getElementById('chainGoals')?.addEventListener('click', ()=>{ App.navigate('goals'); });

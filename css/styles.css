@@ -225,6 +225,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .ontrack-goal.selected{background:var(--accent);color:#0b0d1a;border-color:var(--accent);font-weight:700}
 .ontrack-note{font-size:10px;color:var(--muted);margin-top:10px;font-style:italic}
 .release-block{background:var(--bg2);border-left:2px solid var(--accent2);border-radius:0 8px 8px 0;padding:10px}
+.add-thought-btn{margin-top:10px;background:transparent;border:none;color:var(--muted);font-size:11px;font-family:var(--font);cursor:pointer;text-decoration:underline;text-underline-offset:3px;opacity:.75}
+.add-thought-btn:hover{color:var(--accent);opacity:1}
 .chain-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
 .homescreen-card{max-height:88vh;overflow-y:auto;text-align:left}
 .homescreen-card h2,.homescreen-card .dm-eyebrow,.homescreen-card .dm-icon,.homescreen-card .dm-sign,.homescreen-card>.btn{text-align:center}
