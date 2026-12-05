@@ -229,7 +229,7 @@
               <h3>🎯 Meine Ziele</h3>
               <button class="btn ghost small" id="goalSnapshotMenu">⋯</button>
             </div>
-            ${main ? `<div class="snap-main"><span class="tag">HAUPTZIEL</span><strong>${esc(main.title)}</strong></div>` : `<p class="muted small">Noch kein Hauptziel. Eins reicht – den Rest macht der Tag.</p>`}
+            ${main ? `<div class="snap-main"><span class="tag">HAUPTZIEL</span><strong>${esc(main.title)}</strong></div>${main.why?`<p class="snap-why">WARUM: ${esc(main.why)}</p>`:''}` : `<p class="muted small">Noch kein Hauptziel. Eins reicht – den Rest macht der Tag.</p>`}
             ${side.length ? `<div class="snap-sides">${side.map(g=>`<span class="snap-side">${esc(g.title)}</span>`).join('')}</div>` : ''}
             <div id="goalSnapTools" style="display:none;margin-top:10px">
               <div class="row">
@@ -1558,12 +1558,28 @@
     const ernaehrungEx = ['3 Mahlzeiten (kein Snacking)','2L Wasser','Zucker-Bewusstsein (Etiketten lesen)','Alkohol-Bewusstsein (Zähler)','Intermittierendes Fasten (optional)'];
     const exMap = {alltag:alltagEx, training:trainingEx, ernaehrung:ernaehrungEx};
     const ex = selected ? (exMap[selected]||[]) : [];
+    const gCount = (st.gratitude||[]).length;
+    const sCount = (st.sessions||[]).length;
+    const baseBuilt = gCount>0 && sCount>0;
+    const BODY_Q = [
+      {k:'schlaf', label:'Wie ist dein Schlaf gerade?'},
+      {k:'energie', label:'Wie ist deine Tagesenergie?'},
+      {k:'bewegung', label:'Bewegt sich dein Körper genug?'},
+      {k:'essen', label:'Fühlt sich dein Essen stimmig an?'},
+      {k:'stress', label:'Nimmt dir Stress gerade Energie?'},
+      {k:'atmen', label:'Atmest du gerade eher flach oder tief?'}
+    ];
     html(`
       <section class="view health">
         <div class="hero">
           <h1>💚 Gesundheit</h1>
-          <p class="muted">Großpunkt 3: Gesunder Alltag, Training & Herz, Ernährung. Wähle dein Gesundheitsziel.</p>
+          <p class="muted">Großpunkt 3: Gesunder Alltag, Training & Herz, Ernährung.</p>
         </div>
+        ${baseBuilt ? `<div class="card framework-card">
+          <div class="dm-eyebrow">DAS MAINFRAMEWORK</div>
+          <h3>Dankbarkeit verändert das Nervensystem. Klarheit folgt. Gesundheit ist das Ergebnis – nicht die Aufgabe.</h3>
+          <p class="muted small">Du hast schon ${gCount} ${gCount===1?'Dankbarkeitseintrag':'Dankbarkeitseinträge'} und ${sCount} ${sCount===1?'Session':'Sessions'} für dich gemacht. Dein Fokus hat deiner Gesundheit schon geholfen – bevor du hier irgendwas tracken musstest. Micromanagement ist optional. Wirkung ist schon da.</p>
+        </div>` : `<div class="card"><p class="muted small">Starte mit Dankbarkeit und einer Fokus-Session. Danach zeigt sich hier, was dein Nervensystem schon getan hat.</p></div>`}
         <div class="card">
           <h3>Dein Gesundheitsziel</h3>
           <p class="muted small">Wähle einen Schwerpunkt (du kannst ihn später ändern).</p>
@@ -1624,9 +1640,33 @@
           </ul>
           <p class="muted small" style="margin-top:8px">Bewegung ist keine Strafe – sie ist ein Geschenk an deinen Körper.</p>
         </div>
+        <div class="card body-check-card">
+          <h3>🫱 Körper-Check (freiwillig)</h3>
+          <p class="muted small">Gibt es etwas, das dir gerade Energie nimmt? Kein Test, keine Diagnose – nur ein Spiegel für dich selbst. Du kennst deinen Körper besser als jede App.</p>
+          ${st.healthScreen ? `
+            <p class="muted small" style="margin-top:8px">Deine Reflexion vom ${esc(st.healthScreen.date)}:</p>
+            <div class="body-check-result">${Object.entries(st.healthScreen.answers||{}).map(([k,v])=>`
+              <div class="body-row"><span>${esc(BODY_Q.find(q=>q.k===k)?.label||k)}</span><strong>${esc(v)}</strong></div>
+            `).join('')}</div>
+            <button class="btn ghost small" id="bodyReset" style="margin-top:10px">Neu reflektieren</button>
+          ` : `
+            <div class="body-check-q">${BODY_Q.map(q=>`
+              <div class="field">
+                <label>${esc(q.label)}</label>
+                <select class="body-answer" data-q="${q.k}">
+                  <option value="—">—</option>
+                  <option value="kaum">kaum</option>
+                  <option value="manchmal">manchmal</option>
+                  <option value="öfter">öfter</option>
+                </select>
+              </div>
+            `).join('')}</div>
+            <button class="btn primary small" id="bodySave" style="margin-top:8px">Reflexion speichern</button>
+          `}
+        </div>
         <div class="card">
           <h3>Gesundheits-Journey</h3>
-          <p class="muted small">3 Dankbarkeiten → 3 Fokus-Sessions → Gesundheitsziel wählen → Gesundheit freigeschaltet. ✅</p>
+          <p class="muted small">Dankbarkeit → Klarheit → Fokus → Gesundheit als Wirkung. Du bist schon mittendrin.</p>
         </div>
       </section>
     `);
@@ -1683,6 +1723,21 @@
         });
         AudioFX.click();
       });
+    });
+    document.getElementById('bodySave')?.addEventListener('click', ()=>{
+      const answers = {};
+      document.querySelectorAll('.body-answer').forEach(sel=>{
+        if(sel.value!=='—') answers[sel.dataset.q] = sel.value;
+      });
+      if(!Object.keys(answers).length){ toast('⚠️'); return; }
+      Store.update(s=>{ s.healthScreen = {date:todayKey(), answers}; });
+      AudioFX.success();
+      toast('🫱 Reflexion gespeichert');
+      health();
+    });
+    document.getElementById('bodyReset')?.addEventListener('click', ()=>{
+      Store.update(s=>{ s.healthScreen = null; });
+      health();
     });
   }
 
@@ -3152,6 +3207,7 @@
             <input id="goalDate" type="date" />
           </div>
           <textarea id="goalVision" rows="2" placeholder="Vision: Wie fühlt es sich an, wenn es da ist?" style="margin-top:8px"></textarea>
+          <textarea id="goalWhy" rows="2" placeholder="WARUM ist dir das wichtig? (der Satz, der bleibt)" style="margin-top:8px"></textarea>
           <button class="btn primary small" id="addGoal" style="margin-top:8px">Ziel anlegen</button>
         </div>
         ${list.length===0 ? '<div class="card"><p class="muted">Noch keine Ziele. Ein Ziel reicht – der Rest kommt von selbst.</p></div>' : list.map((g,gi)=>{
@@ -3163,6 +3219,7 @@
               <div style="flex:1">
                 <h3>${esc(g.title)}</h3>
                 <p class="goal-vision">„${esc(g.vision||'—')}"</p>
+                ${g.why?`<p class="goal-why">WARUM: ${esc(g.why)}</p>`:''}
               </div>
               <span class="goal-status">${statusLabel(g.status)}</span>
             </div>
@@ -3232,9 +3289,10 @@
       const category = document.getElementById('goalCat').value;
       const targetDate = document.getElementById('goalDate').value;
       const vision = document.getElementById('goalVision').value.trim();
+      const why = (document.getElementById('goalWhy')?.value||'').trim();
       Store.update(s=>{
         if(!s.goals) s.goals=[];
-        s.goals.push({id:Date.now(), title, vision, category, targetDate, status:'active', created:today, checkIns:[], history:[]});
+        s.goals.push({id:Date.now(), title, vision, why, category, targetDate, status:'active', created:today, checkIns:[], history:[]});
       });
       AudioFX.success();
       toast('🎯 Ziel angelegt');
