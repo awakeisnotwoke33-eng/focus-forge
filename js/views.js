@@ -1157,14 +1157,26 @@
           <h3>Dankbarkeits-Journal (heute)</h3>
           ${todayEntry ? `
             <ul class="wins-list">${todayEntry.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+            ${todayEntry.release?`<p class="muted small" style="margin-top:6px">💬 Losgeworden: „${esc(todayEntry.release)}"</p>`:''}
             <p class="muted small">Gespeichert. Morgen ein neuer Eintrag.</p>
           ` : `
             <p class="muted small">3 Dinge, die heute gut gelaufen sind:</p>
             <input id="g1" type="text" placeholder="1." />
             <input id="g2" type="text" placeholder="2." style="margin-top:8px" />
             <input id="g3" type="text" placeholder="3." style="margin-top:8px" />
-            <button class="btn primary" id="saveGratitude" style="margin-top:12px">Speichern</button>
+            <div class="release-block">
+              <p class="muted small" style="margin-top:12px">💬 Was musst du dir JETZT von der Seele reden? (optional)</p>
+              <input id="gRelease" type="text" placeholder="Ein Gedanke reicht …" />
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn primary" id="saveGratitude">Speichern</button>
+              <button class="btn ghost small" id="gratitudeNothing">Nichts</button>
+            </div>
           `}
+          <div class="chain-row">
+            <button class="btn ghost small" id="chainGoals">→ Meine Ziele</button>
+            <button class="btn primary small" id="chainFocus">→ 5 Min. Fokus</button>
+          </div>
         </div>
         <div class="card">
           <h3>Identität</h3>
@@ -1233,20 +1245,29 @@
         <p class="muted small" style="text-align:center;margin-top:16px">Bei Fragen oder Unterstützung: <a href="mailto:brotjohn@proton.me" style="color:var(--accent)">brotjohn@proton.me</a> · WhatsApp: 01738561859</p>
       </section>
     `);
-    document.getElementById('saveGratitude')?.addEventListener('click', ()=>{
-      const items = [document.getElementById('g1').value, document.getElementById('g2').value, document.getElementById('g3').value].map(x=>x.trim()).filter(Boolean);
-      if(items.length===0){ toast('⚠️'); return; }
+    const saveGratitudeWithRelease = (release)=>{
+      const g1=document.getElementById('g1'), g2=document.getElementById('g2'), g3=document.getElementById('g3');
+      const items = [g1?.value, g2?.value, g3?.value].map(x=>(x||'').trim()).filter(Boolean);
+      let rel = (release===undefined) ? ((document.getElementById('gRelease')?.value)||'').trim() : release;
+      if(items.length===0 && rel===undefined){ toast('⚠️'); return; }
+      if(items.length===0 && rel==='') rel = 'Nichts – und das ist okay';
       Store.update(s=>{
         if(!s.gratitude) s.gratitude=[];
-        // replace today's entry if exists
         s.gratitude = s.gratitude.filter(g=>g.date!==today);
-        s.gratitude.push({date:today, items, prompt});
+        s.gratitude.push({date:today, items, prompt, release:rel||null});
         s.xp += 3; recalcLevel(s);
         s.wins.push({id:Date.now(), text:'Dankbarkeit geloggt', date:new Date().toISOString()});
       });
       AudioFX.success(); Confetti.burst();
       toast('💙 Gespeichert');
       mindset();
+    };
+    document.getElementById('saveGratitude')?.addEventListener('click', ()=> saveGratitudeWithRelease());
+    document.getElementById('gratitudeNothing')?.addEventListener('click', ()=> saveGratitudeWithRelease(''));
+    document.getElementById('chainGoals')?.addEventListener('click', ()=>{ App.navigate('goals'); });
+    document.getElementById('chainFocus')?.addEventListener('click', ()=>{
+      Store.set('_pendingFocus', { method:'fivemin', taskId:null, duration:5 });
+      App.navigate('focus');
     });
     // topic chip selection
     document.querySelectorAll('.topic-chip').forEach(chip=>{

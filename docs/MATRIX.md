@@ -9,6 +9,22 @@ Was du anschaust, wächst. Je länger du es tust, desto mehr liegt der Fokus auf
 
 Prokrastination war der Samen, nicht das Ziel. Das hier ist unser Mindset beim Entwickeln: Jede Entscheidung wird danach geprüft, ob sie den Fokus **auf den Menschen selbst** legt statt auf eine Aufgabe, eine Zahl oder ein Feature. Kompound-Effekt von Aufmerksamkeit: Wiederholung → Identität → Spillover. Kein Versprechen an den User – sondern die Linse, durch die wir bauen.
 
+## Der Standard-Start & die Kette (ein Ort, keine Menüs)
+**Dankbarkeit ist der Anfang – überall.** Dropdown öffnet „Innenwelt", Journey beginnt bei Dankbarkeit. Wer nicht umherirrt, braucht keine Hand; wer es tut, ist mit Dankbarkeit besser beraten als mit „Mach jetzt was".
+
+```
+Dankbarkeit (3 Dinge, OPTIONAL 1 Gedanke raus / "Nichts")
+        ↓  direkt im Card
+   ┌────┴────┐
+→ Meine Ziele   → 5 Min. Fokus
+(Hauptziel +     (Methoden,
+ max 3 Sidequests) Parkplatz)
+        ↓
+   Journey: Dankbarkeit → Fokus → Aufgabe → Tagebuch → Gesundheit → Sehen
+```
+
+Der „Ein-Gedanke-raus" ist **optional**, nie Pflicht (sonst zweites Journal, das keiner will). Alles ist von einer Karte aus erreichbar – kein neues Menü, kein Popup.
+
 ## Der Satz
 **Wir fassen das Werk nicht an. Wir bauen die Hülle drumherum.**
 

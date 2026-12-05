@@ -224,6 +224,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
 .ontrack-goal{background:var(--bg2);border:1px solid var(--border);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:11px;cursor:pointer}
 .ontrack-goal.selected{background:var(--accent);color:#0b0d1a;border-color:var(--accent);font-weight:700}
 .ontrack-note{font-size:10px;color:var(--muted);margin-top:10px;font-style:italic}
+.release-block{background:var(--bg2);border-left:2px solid var(--accent2);border-radius:0 8px 8px 0;padding:10px}
+.chain-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
 .homescreen-card{max-height:88vh;overflow-y:auto;text-align:left}
 .homescreen-card h2,.homescreen-card .dm-eyebrow,.homescreen-card .dm-icon,.homescreen-card .dm-sign,.homescreen-card>.btn{text-align:center}
 .hs-steps p{font-size:12px;line-height:1.6;color:var(--muted);margin-bottom:10px;padding:8px 10px;background:var(--bg2);border-radius:8px}
